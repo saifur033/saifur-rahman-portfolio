@@ -21,7 +21,7 @@ def create_app(test_config=None):
     @app.url_defaults
     def add_static_asset_version(endpoint, values):
         if endpoint == "static":
-            values.setdefault("v", "21")
+            values.setdefault("v", "22")
 
     Path(app.config["MEDIA_DIR"]).mkdir(parents=True, exist_ok=True)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)

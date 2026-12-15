@@ -30,6 +30,8 @@ class PortfolioSmokeTest(unittest.TestCase):
                 self.assertIn(f'id="{element}"', html)
             self.assertIn('<html lang="bn">', client.get('/?lang=bn').get_data(as_text=True))
             self.assertLess(html.index('id="studio3d"'), html.index('id="heroTitle"'))
+            self.assertIn('class="route-btn active" data-route="research" type="button" aria-pressed="true"', html)
+            self.assertNotIn('class="route-btn active" data-route="journey"', html)
             for room_id in ('about', 'projects', 'publications', 'outreach',
                             'certificates', 'trophies', 'gallery', 'contact'):
                 url = f'/rooms/{room_id}?lang=en'

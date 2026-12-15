@@ -737,7 +737,7 @@
         if (startTour) startTour.addEventListener('click', (event) => {
             event.preventDefault();
             event.stopImmediatePropagation();
-            const activeRoute = document.querySelector('[data-route].active');
+            const activeRoute = document.querySelector('[data-route][aria-pressed="true"]');
             const selectedRoute = activeRoute && activeRoute.dataset.route;
             const id = selectedRoute === 'journey' ? 'about' : 'projects';
             if (reducedMotion) openRoom(id);
@@ -760,7 +760,7 @@
 
         function animate(now) {
             requestAnimationFrame(animate);
-            const dt = Math.min((now - lastTime) / 1000, 0.045);
+            const dt = Math.min((now - lastTime) / 1000, 0.20);
             lastTime = now;
             elapsed += dt;
             if (!reducedMotion) {

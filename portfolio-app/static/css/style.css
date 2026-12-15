@@ -3163,3 +3163,7 @@ button.trophy-art {
 .lobby-actions {display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-block: 10px}
 .lobby-actions .route-picker {margin: 0}
 .lobby-actions .speech {flex-basis: 100%; margin: 0}
+
+/* The decorative backdrop must not intercept lobby actions. */
+.studio-wrap::before { pointer-events: none; }
+.lobby-actions { position: relative; z-index: 3; }
