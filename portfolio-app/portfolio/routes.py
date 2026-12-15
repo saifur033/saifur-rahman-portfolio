@@ -4,6 +4,16 @@ from .db import get_db
 from .utils import json_load, public_media_path, sanitize_profile
 bp=Blueprint("public",__name__)
 KINDS=["club","activity","project","publication","certificate","crest","gallery","skill","career","category","block"]
+ROOMS = {
+    "about": ("About & Career", "পরিচিতি ও ক্যারিয়ার"),
+    "projects": ("Projects & Innovation", "প্রজেক্ট ও উদ্ভাবন"),
+    "publications": ("Publications", "গবেষণা"),
+    "outreach": ("Clubs & Outreach", "ক্লাব ও আউটরিচ"),
+    "certificates": ("Certificates", "সার্টিফিকেট"),
+    "trophies": ("Trophy Room", "অর্জন"),
+    "gallery": ("Event Gallery", "ইভেন্ট গ্যালারি"),
+    "contact": ("Contact", "যোগাযোগ"),
+}
 CONTACT_RECENT={}
 MAX_PER_IP=5
 WINDOW=3600
@@ -42,10 +52,19 @@ def profile_data():
     return sanitize_profile(data)
 @bp.app_context_processor
 def inject_globals():
-    return {"profile":profile_data(),"get_items":get_items,"current_lang":request.args.get("lang", "en")}
+    return {"profile":profile_data(),"get_items":get_items,"current_lang":"bn" if request.args.get("lang") == "bn" else "en","portfolio_rooms":ROOMS}
 @bp.route("/")
 def home():
-    lang=request.args.get("lang","en")
+    return render_portfolio()
+
+@bp.route("/rooms/<room_id>")
+def room(room_id):
+    if room_id not in ROOMS:
+        abort(404)
+    return render_portfolio(room_id)
+
+def render_portfolio(room_id=None):
+    lang = "bn" if request.args.get("lang") == "bn" else "en"
     data={k:get_items(k) for k in ["club","activity","project","publication","certificate","crest","gallery","skill","career","category","block"]}
     clubs_by_id={str(club["id"]):club["title"] for club in data["club"]}
     for event in data["gallery"]:
@@ -54,7 +73,7 @@ def home():
     data["gallery_categories"]=list(dict.fromkeys(event["data"]["gallery_category"] for event in data["gallery"]))
     # Distinct clubs are counted from records, not joined activity rows.
     data["counts"]={"clubs":len(data["club"]),"meetings":sum(1 for x in data["activity"] if x["data"].get("type")=="Meeting"),"events":len(data["activity"]),"projects":len(data["project"]),"publications":len(data["publication"]),"certificates":len(data["certificate"]),"crests":len(data["crest"])}
-    return render_template("home.html", data=data, lang=lang)
+    return render_template("home.html", data=data, lang=lang, room_id=room_id)
 @bp.route("/clubs/<slug>")
 def club_detail(slug):
     club=next((x for x in get_items("club") if x["slug"]==slug),None)

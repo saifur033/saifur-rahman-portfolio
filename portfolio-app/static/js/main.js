@@ -34,7 +34,7 @@
     }
   };
   window.srNavigateToSection = navigateToSection;
-  let selectedRoute = 'journey';
+  let selectedRoute = $('[data-route].active')?.dataset.route || 'research';
 
   try {
     const savedTheme = localStorage.getItem('sr-theme');
@@ -72,22 +72,6 @@
       $('#guideSpeech').textContent = startsAtProjects
         ? 'Let’s explore projects and research.'
         : 'Let’s explore the professional journey.';
-    });
-  });
-
-  $$('[data-room]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const sectionId = roomSections[button.dataset.room];
-      if (!sectionId) return;
-      const roomLabel = button.textContent.trim();
-      const usingFallback = $('#studio3d')?.classList.contains('scene-fallback-active');
-      $('#tourStatus').textContent = usingFallback
-        ? `3D tour unavailable; showing ${roomLabel}.`
-        : `Opening ${roomLabel}…`;
-      navigateToSection(button.dataset.room);
-      $('#guideSpeech').textContent = usingFallback
-        ? `The 3D tour is unavailable. The ${roomLabel} section is shown below.`
-        : `Let’s explore ${roomLabel}.`;
     });
   });
 

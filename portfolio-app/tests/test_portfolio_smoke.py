@@ -29,6 +29,24 @@ class PortfolioSmokeTest(unittest.TestCase):
             for element in ('sr-recruiter', 'hr-insight', 'quickPanel', 'studio3d'):
                 self.assertIn(f'id="{element}"', html)
             self.assertIn('<html lang="bn">', client.get('/?lang=bn').get_data(as_text=True))
+            self.assertLess(html.index('id="studio3d"'), html.index('id="heroTitle"'))
+            for room_id in ('about', 'projects', 'publications', 'outreach',
+                            'certificates', 'trophies', 'gallery', 'contact'):
+                url = f'/rooms/{room_id}?lang=en'
+                self.assertIn(f'data-room="{room_id}" href="{url}"', html)
+                page = client.get(url)
+                self.assertEqual(page.status_code, 200)
+                room_html = page.get_data(as_text=True)
+                self.assertNotIn('id="studio3d"', room_html)
+                self.assertIn(f'id="{room_id}"', room_html)
+                self.assertIn('Back to 3D lobby', room_html)
+                if room_id == 'projects':
+                    self.assertIn('id="hr-insight"', room_html)
+                    self.assertNotIn('id="trophies"', room_html)
+            localized = client.get('/rooms/projects?lang=bn').get_data(as_text=True)
+            self.assertIn('<html lang="bn">', localized)
+            self.assertIn('3D লবিতে ফিরুন', localized)
+            self.assertEqual(client.get('/rooms/not-a-room').status_code, 404)
             dashboard = client.get('/static/hr_insight/dashboard.png')
             self.assertEqual(dashboard.mimetype, 'image/png')
             self.assertTrue(dashboard.data.startswith(b'\x89PNG\r\n\x1a\n'))

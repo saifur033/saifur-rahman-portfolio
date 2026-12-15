@@ -647,6 +647,17 @@
         receptionist.scale.setScalar(0.96);
         receptionist.rotation.y = 0.62;
 
+        const projectNote = host.dataset.language === 'bn'
+            ? '৮৬.৩৯% accuracy সত্ত্বেও মডেলটি ৪৭টির মধ্যে মাত্র ১৫টি attrition ধরেছে। Projects রুমে ফল দেখুন।'
+            : 'The attrition model scored 86.39% accuracy, but caught just 15 of 47 departures. In the lab, see why that matters.';
+        const operationsNote = host.dataset.language === 'bn'
+            ? 'কোন রেকর্ড রিপোর্টের জন্য প্রস্তুত, আর কোনটি আবার যাচাই দরকার? Operations রুটে আমার কাজ দেখুন।'
+            : 'Which records are ready to report, and which ones need a second look? See how I approach that in my operations work.';
+        const roomUrl = (id) => document.querySelector(`a[data-room="${id}"]`)?.href;
+        function openRoom(id) {
+            const url = roomUrl(id);
+            if (url) window.location.assign(url);
+        }
         const roomMap = {
             about: { x: -8.85, z: -9.1, label: 'About & Career', door: 'about', section: 'about' },
             projects: { x: -6.32, z: -9.1, label: 'Projects & Innovation', door: 'projects', section: 'projects' },
@@ -689,26 +700,16 @@
                 { x: room.x, z: 3.6 },
                 { x: room.x, z: -4.65 }
             ];
-            const introduction = host.dataset.guideDialogue.trim();
-            setStatus('Your guide is walking to ' + room.label + '.', introduction || 'Follow me to ' + room.label + '.');
-            document.querySelectorAll('[data-room]').forEach((button) => button.classList.toggle('active', button.dataset.room === id));
-            window.srNavigateToSection?.(id, { scroll: false });
+            setStatus('Opening the guided route to ' + room.label + '.', id === 'projects' ? projectNote : operationsNote);
+            const skip = $('#skipTour');
+            if (skip) {
+                skip.href = roomUrl(id);
+                skip.hidden = false;
+            }
             return true;
         }
-        window.sr3dNavigate = (id) => go(id);
         window.sr3dReady = true;
 
-        document.querySelectorAll('[data-room]').forEach((button) => {
-            button.addEventListener('click', (event) => {
-                if (go(button.dataset.room)) {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                } else if (state !== 'idle') {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                }
-            }, true);
-        });
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
         const pickableObjects = pickableDoors.map((door) => door.object);
@@ -730,7 +731,7 @@
         });
         renderer.domElement.addEventListener('click', (event) => {
             const room = roomAtPointer(event);
-            if (room) go(room.id);
+            if (room) openRoom(room.id);
         });
         const startTour = $('#startTour');
         if (startTour) startTour.addEventListener('click', (event) => {
@@ -738,7 +739,9 @@
             event.stopImmediatePropagation();
             const activeRoute = document.querySelector('[data-route].active');
             const selectedRoute = activeRoute && activeRoute.dataset.route;
-            if (state === 'idle') go(selectedRoute === 'research' ? 'projects' : 'about');
+            const id = selectedRoute === 'journey' ? 'about' : 'projects';
+            if (reducedMotion) openRoom(id);
+            else if (state === 'idle') go(id);
         }, true);
         document.querySelectorAll('[data-route]').forEach((button) => button.addEventListener('click', () => {
             document.querySelectorAll('[data-route]').forEach((b) => b.classList.toggle('active', b === button));
@@ -749,25 +752,10 @@
 
         function finishTour() {
             const finished = target;
-            // Keep navigation locked until the door closes and the guide resets.
-            state = 'resetting';
+            state = 'navigating';
             route = [];
             doorState = null;
-            setStatus('Arrived at ' + finished.label + '. The related section is ready below.', 'Here we are: ' + finished.label + '. Explore the details below, then choose another room.');
-            window.srNavigateToSection?.(finished.id);
-            // Let the visitor see the door open before it closes and the guide returns to reception.
-            window.setTimeout(() => {
-                if (doorGroups[finished.door]) doorGroups[finished.door].hinge.rotation.y = 0;
-                guide.position.copy(guide.userData.home);
-                guide.rotation.y = 0;
-                target = null;
-                state = 'idle';
-                cameraX = 0;
-                cameraZ = 15.8;
-                cameraY = 6.35;
-                cameraLookX = 0;
-                cameraLookZ = -1.7;
-            }, reducedMotion ? 0 : 1400);
+            openRoom(finished.id);
         }
 
         function animate(now) {
@@ -794,10 +782,10 @@
                         state = 'opening';
                         const door = doorGroups[target.door];
                         doorState = { door, started: now, phase: 'open' };
-                        setStatus('Opening the ' + target.label + ' door.', 'One moment — opening the ' + target.label + ' room.');
+                        setStatus('Opening the ' + target.label + ' door.', target.id === 'projects' ? projectNote : operationsNote);
                     }
                 } else {
-                    const step = Math.min(distance, dt * (reducedMotion ? 2.8 : 1.65));
+                    const step = Math.min(distance, dt * 7.5);
                     guide.position.x += dx / distance * step;
                     guide.position.z += dz / distance * step;
                     guide.rotation.y = Math.atan2(dx, dz);
@@ -812,7 +800,7 @@
                 if (t >= 1) {
                     state = 'entering';
                     route = [{ x: target.x, z: target.z }];
-                    setStatus('Entering ' + target.label + '.', 'Come on in — this is ' + target.label + '.');
+                    setStatus('Entering ' + target.label + '.', target.id === 'projects' ? projectNote : operationsNote);
                 }
             } else if (state === 'entering' && route.length) {
                 const next = route[0];
@@ -825,7 +813,7 @@
                     route = [];
                     finishTour();
                 } else {
-                    const step = Math.min(distance, dt * (reducedMotion ? 2.8 : 1.35));
+                    const step = Math.min(distance, dt * 8.5);
                     guide.position.x += dx / distance * step;
                     guide.position.z += dz / distance * step;
                     guide.rotation.y = Math.atan2(dx, dz);

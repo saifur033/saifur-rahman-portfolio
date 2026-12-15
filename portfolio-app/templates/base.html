@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Playfair+Display:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='18') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='21') }}">
   <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
@@ -22,12 +22,12 @@
   <header class="topbar">
     <a class="brand" href="{{ url_for('public.home') }}" aria-label="Portfolio home">SR<span>.</span></a>
     <nav aria-label="Main navigation">
-      <a href="{{ url_for('public.home') }}#about">About</a>
-      <a href="{{ url_for('public.home') }}#projects">Projects</a>
-      <a href="{{ url_for('public.home') }}#publications">Publications</a>
-      <a href="{{ url_for('public.home') }}#outreach">Outreach</a>
-      <a href="{{ url_for('public.home') }}#certificates">Certificates</a>
-      <a href="{{ url_for('public.home') }}#contact">Contact</a>
+      <a href="{{ url_for('public.room', room_id='about', lang=current_lang) }}">About</a>
+      <a href="{{ url_for('public.room', room_id='projects', lang=current_lang) }}">Projects</a>
+      <a href="{{ url_for('public.room', room_id='publications', lang=current_lang) }}">Publications</a>
+      <a href="{{ url_for('public.room', room_id='outreach', lang=current_lang) }}">Outreach</a>
+      <a href="{{ url_for('public.room', room_id='certificates', lang=current_lang) }}">Certificates</a>
+      <a href="{{ url_for('public.room', room_id='contact', lang=current_lang) }}">Contact</a>
     </nav>
     <div class="top-actions">
       <a class="lang" href="{{ request.path }}?lang={{ 'en' if current_lang == 'bn' else 'bn' }}">{{ 'English' if current_lang == 'bn' else 'বাংলা' }}</a>

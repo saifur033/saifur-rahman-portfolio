@@ -400,7 +400,7 @@ h3 {
     z-index: 2
 }
 
-.room-nav button {
+.room-nav :is(button, a) {
     border: 1px solid var(--line);
     border-radius: 20px;
     padding: 7px 11px;
@@ -410,8 +410,8 @@ h3 {
     font-weight: 600
 }
 
-.room-nav button:hover,
-.room-nav button.active {
+.room-nav :is(button, a):hover,
+.room-nav :is(button, a).active {
     background: var(--teal);
     color: white
 }
@@ -1054,7 +1054,7 @@ td small {
 .dark .btn,
 .dark .route-picker,
 .dark .route-btn,
-.dark .room-nav button,
+.dark .room-nav :is(button, a),
 .dark .gallery-tile,
 .dark .club-tile,
 .dark .icon-button,
@@ -1144,7 +1144,7 @@ td small {
         max-width: 185px;
         font-size: .75rem
     }
-    .room-nav button {
+    .room-nav :is(button, a) {
         font-size: .7rem
     }
     .metrics {
@@ -1568,7 +1568,7 @@ h3,
     z-index: 3
 }
 
-.room-nav button {
+.room-nav :is(button, a) {
     min-width: 0;
     min-height: 42px;
     padding: 8px 10px;
@@ -1583,26 +1583,26 @@ h3,
     transition: background .18s, color .18s, transform .18s, box-shadow .18s
 }
 
-.room-nav button:hover {
+.room-nav :is(button, a):hover {
     transform: translateY(-2px);
     box-shadow: inset 0 0 18px color-mix(in srgb, var(--room-accent) 15%, transparent), 0 0 20px color-mix(in srgb, var(--room-accent) 22%, transparent)
 }
 
-.room-nav button.active {
+.room-nav :is(button, a).active {
     background: var(--room-accent);
     border-color: var(--room-accent);
     color: #081119;
     box-shadow: 0 0 24px color-mix(in srgb, var(--room-accent) 48%, transparent)
 }
 
-.room-nav button:nth-child(1) { --room-accent: #54d9e8 }
-.room-nav button:nth-child(2) { --room-accent: #a78bfa }
-.room-nav button:nth-child(3) { --room-accent: #55cdb6 }
-.room-nav button:nth-child(4) { --room-accent: #f2bd67 }
-.room-nav button:nth-child(5) { --room-accent: #67b7ff }
-.room-nav button:nth-child(6) { --room-accent: #f2a86b }
-.room-nav button:nth-child(7) { --room-accent: #df86d8 }
-.room-nav button:nth-child(8) { --room-accent: #69ddad }
+.room-nav :is(button, a):nth-child(1) { --room-accent: #54d9e8 }
+.room-nav :is(button, a):nth-child(2) { --room-accent: #a78bfa }
+.room-nav :is(button, a):nth-child(3) { --room-accent: #55cdb6 }
+.room-nav :is(button, a):nth-child(4) { --room-accent: #f2bd67 }
+.room-nav :is(button, a):nth-child(5) { --room-accent: #67b7ff }
+.room-nav :is(button, a):nth-child(6) { --room-accent: #f2a86b }
+.room-nav :is(button, a):nth-child(7) { --room-accent: #df86d8 }
+.room-nav :is(button, a):nth-child(8) { --room-accent: #69ddad }
 
 .metrics {
     margin-inline: clamp(20px, 3.3vw, 56px);
@@ -1868,7 +1868,7 @@ body:not(.dark) .footer {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px
     }
-    .room-nav button {
+    .room-nav :is(button, a) {
         font-size: .69rem;
         padding: 7px 9px;
         flex: 1 1 auto
@@ -1889,7 +1889,7 @@ body:not(.dark) .footer {
 
 @media(prefers-reduced-motion:reduce) {
     .btn,
-    .room-nav button,
+    .room-nav :is(button, a),
     .room-panel,
     .club-tile,
     .gallery-tile {
@@ -1989,7 +1989,7 @@ dialog.quick-panel::backdrop,
     color: #07131b
 }
 
-.room-nav button:focus-visible,
+.room-nav :is(button, a):focus-visible,
 .route-btn:focus-visible,
 .filter:focus-visible,
 .gallery-tile:focus-visible {
@@ -3134,3 +3134,32 @@ button.trophy-art {
     clip: rect(0 0 0 0);
     white-space: nowrap
 }
+/* Lobby-first entry and standalone rooms. */
+.hero.lobby-first {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(14px, 3vw, 32px);
+    min-height: 0;
+}
+.lobby-first .studio-wrap {width: 100%; align-self: start}
+.lobby-first .studio-wrap::after {content: "AI PROJECT LAB  /  INTERACTIVE 3D"}
+.lobby-first #studio3d {height: clamp(245px, 54svh, 620px)}
+.lobby-first .room-nav :is(button, a) {display: grid; place-items: center; text-align: center; text-decoration: none}
+.lobby-skip:not([hidden]) {display: inline-block; margin-top: 12px; color: #c9f4f2}
+.room-arrival {margin: clamp(16px, 4vw, 48px) clamp(20px, 3vw, 56px) 0}
+.room-arrival .eyebrow {margin-top: 24px}
+.room-page-grid {grid-template-columns: minmax(0, 1fr)}
+.room-page-grid .room-panel {grid-column: 1 / -1}
+@media (max-width: 600px) {
+ .hero.lobby-first {padding: 12px 14px 22px}
+ .lobby-first .studio-wrap::before {inset: 0}
+ .lobby-first #studio3d {height: clamp(210px, 40svh, 340px)}
+ .lobby-first .room-nav {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+@media (prefers-reduced-motion: reduce) {
+ .lobby-first .room-nav :is(button, a) {transition: none}
+}
+
+.lobby-actions {display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-block: 10px}
+.lobby-actions .route-picker {margin: 0}
+.lobby-actions .speech {flex-basis: 100%; margin: 0}

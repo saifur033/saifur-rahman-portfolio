@@ -1,41 +1,21 @@
 {% extends 'base.html' %}
-{% block title %}{{ profile.get('name') or 'Portfolio' }} · Portfolio{% endblock %}
+{% block title %}{% if room_id %}{{ portfolio_rooms[room_id][1 if lang == 'bn' else 0] }} · {% endif %}{{ profile.get('name') or 'Saifur Rahman' }} · Portfolio{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='hr_insight/v2.css') }}">
 <script defer src="{{ url_for('static', filename='hr_insight/v2.js') }}"></script>
+{% if not room_id %}
 <script type="importmap">
   {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
-<script type="module" defer src="{{ url_for('static', filename='js/studio3d.js', v='20') }}"></script>
+<script type="module" defer src="{{ url_for('static', filename='js/studio3d.js', v='21') }}"></script>
+{% endif %}
 {% endblock %}
 
 {% block content %}
-<section class="hero" id="top" aria-labelledby="heroTitle">
-  <div class="hero-copy">
-    <p class="eyebrow">COMMUNICATION · OUTREACH · TECHNOLOGY</p>
-    <h1 id="heroTitle">{{ profile.get('name') or 'Saifur Rahman' }}</h1>
-    {% if profile.get('role') %}<h2>{{ profile.role }}</h2>{% endif %}
-    {% if profile.get('degree') %}<p class="subline">{{ profile.degree }}{% if profile.get('university') %} · {{ profile.university }}{% endif %}</p>{% endif %}
-    {% if profile.get('tagline') %}<p class="tagline">{{ profile.tagline }}</p>{% endif %}
-    {% if profile.get('about') %}<p class="hero-about">{{ profile.about }}</p>{% endif %}
-    <div class="hero-actions">
-      <button class="btn primary" id="startTour" type="button">Explore with guide ↗</button>
-      <button class="btn" id="quickView" type="button" aria-controls="quickPanel" aria-expanded="false">Quick view</button>
-      {% if profile.get('cv_filename') %}<a class="btn" href="{{ url_for('public.cv') }}">↓ Download CV</a>{% endif %}
-      <a class="btn" href="#sr-recruiter">Recruiter overview ↓</a>
-      <a class="btn" href="#contact">✉ Contact</a>
-    </div>
-    <div class="route-picker" aria-label="Choose a guided tour">
-      <strong>Choose a route</strong>
-      <div>
-        <button class="route-btn active" data-route="journey" type="button" aria-pressed="true">↗ Professional Journey</button>
-        <button class="route-btn" data-route="research" type="button" aria-pressed="false">♧ Projects &amp; Research</button>
-      </div>
-    </div>
-    <p class="speech" id="guideSpeech" aria-live="polite">{{ profile.get('welcome_text') or 'Welcome. Choose a room to explore.' }}</p>
-  </div>
+{% if not room_id %}
+<section class="hero lobby-first" id="top" aria-labelledby="heroTitle">
   <div class="studio-wrap">
-    <div id="studio3d" data-guide-dialogue="{{ profile.get('guide_dialogue', '') }}" aria-label="Interactive 3D office. Choose a room button to follow the guide.">
+    <div id="studio3d" data-language="{{ lang }}" data-guide-dialogue="{{ profile.get('guide_dialogue', '') }}" aria-label="Interactive 3D office. Choose a room button to follow the guide.">
       <div class="scene-fallback">
         <div class="fallback-window" aria-hidden="true">☀</div>
         <div class="fallback-shelf" aria-hidden="true">▰　▰　▰</div>
@@ -44,17 +24,38 @@
         <div class="fallback-person" aria-hidden="true">◉<small>Receptionist</small></div>
       </div>
     </div>
-    <p class="tour-status" id="tourStatus" aria-live="polite">Choose a room to begin exploring.</p>
+    <p class="tour-status" id="tourStatus" aria-live="polite">{{ 'যে রুম দেখতে চান, সেটি বেছে নিন।' if lang == 'bn' else 'Choose a room to open its page.' }}</p>
+    <div class="lobby-actions">
+      <button class="btn primary" id="startTour" type="button">{{ 'গাইডেড ট্যুর শুরু করুন' if lang == 'bn' else 'Start guided tour' }} ↗</button>
+    <div class="route-picker" aria-label="Choose a guided tour">
+      <strong>Choose a route</strong>
+      <div>
+        <button class="route-btn active" data-route="journey" type="button" aria-pressed="false">↗ Operations &amp; Outreach</button>
+        <button class="route-btn active" data-route="research" type="button" aria-pressed="true">♧ AI Project Lab</button>
+      </div>
+    </div>
+    <p class="speech" id="guideSpeech" aria-live="polite">{{ profile.get('welcome_text') or 'Can a model look accurate and still miss most departures? Start in the AI Project Lab to see what I checked.' }}</p>
+    </div>
     <nav class="room-nav" aria-label="Portfolio rooms">
-      <button data-room="about" type="button" aria-pressed="false">About &amp; Career</button>
-      <button data-room="projects" type="button" aria-pressed="false">Projects &amp; Innovation</button>
-      <button data-room="publications" type="button" aria-pressed="false">Publications</button>
-      <button data-room="outreach" type="button" aria-pressed="false">Clubs &amp; Outreach</button>
-      <button data-room="certificates" type="button" aria-pressed="false">Certificates</button>
-      <button data-room="trophies" type="button" aria-pressed="false">Trophy Room</button>
-      <button data-room="gallery" type="button" aria-pressed="false">Event Gallery</button>
-      <button data-room="contact" type="button" aria-pressed="false">Contact</button>
+      {% for key, labels in portfolio_rooms.items() %}
+      <a data-room="{{ key }}" href="{{ url_for('public.room', room_id=key, lang=lang) }}">{{ labels[1 if lang == 'bn' else 0] }}</a>
+      {% endfor %}
     </nav>
+    <a id="skipTour" class="lobby-skip" hidden>{{ 'গাইড বাদ দিয়ে রুম খুলুন' if lang == 'bn' else 'Skip animation and open room' }} ↗</a>
+  </div>
+  <div class="hero-copy">
+    <p class="eyebrow">AI PROJECT LAB · SAIFUR RAHMAN</p>
+    <h1 id="heroTitle">{{ profile.get('name') or 'Saifur Rahman' }}</h1>
+    {% if profile.get('role') %}<h2>{{ profile.role }}</h2>{% endif %}
+    {% if profile.get('degree') %}<p class="subline">{{ profile.degree }}{% if profile.get('university') %} · {{ profile.university }}{% endif %}</p>{% endif %}
+    {% if profile.get('tagline') %}<p class="tagline">{{ profile.tagline }}</p>{% endif %}
+    {% if profile.get('about') %}<p class="hero-about">{{ profile.about }}</p>{% endif %}
+    <div class="hero-actions">
+      <button class="btn" id="quickView" type="button" aria-controls="quickPanel" aria-expanded="false">Quick view</button>
+      {% if profile.get('cv_filename') %}<a class="btn" href="{{ url_for('public.cv') }}">↓ Download CV</a>{% endif %}
+      <a class="btn" href="#sr-recruiter">Recruiter overview ↓</a>
+      <a class="btn" href="#contact">✉ Contact</a>
+    </div>
   </div>
 </section>
 
@@ -65,7 +66,15 @@
   {% endfor %}
 </section>
 
-<section class="content-grid" aria-label="Portfolio">
+{% else %}
+<header class="room-arrival">
+  <a class="btn" href="{{ url_for('public.home', lang=lang) }}">← {{ '3D লবিতে ফিরুন' if lang == 'bn' else 'Back to 3D lobby' }}</a>
+  <p class="eyebrow">AI PROJECT LAB / {{ portfolio_rooms[room_id][0] | upper }}</p>
+  <h1>{{ portfolio_rooms[room_id][1 if lang == 'bn' else 0] }}</h1>
+</header>
+{% endif %}
+<section class="content-grid{% if room_id %} room-page-grid{% endif %}" aria-label="Portfolio">
+{% if not room_id or room_id == 'about' %}
   <article class="room-panel section-about" id="about" aria-labelledby="aboutTitle" tabindex="-1">
     <div class="panel-head"><span>01</span><h2 id="aboutTitle">About &amp; Career</h2><a href="#contact">Contact ↗</a></div>
     <div class="about-feature">
@@ -91,7 +100,9 @@
       </div>
     </div>
   </article>
+{% endif %}
 
+{% if not room_id or room_id == 'projects' %}
   <article class="room-panel section-projects" id="projects" aria-labelledby="projectsTitle" tabindex="-1">
     <div class="panel-head"><span>02</span><h2 id="projectsTitle">Projects &amp; Innovation</h2><a href="#projects-list">Browse ↓</a></div>
     <div class="section-intro"><p class="section-kicker">SELECTED WORK</p><p>Explore published projects, methods and outcomes.</p></div>
@@ -125,7 +136,9 @@
       {% else %}<p class="empty">No projects have been published yet.</p>{% endfor %}
     </div>
   </article>
+{% endif %}
 
+{% if not room_id or room_id == 'publications' %}
   <article class="room-panel section-publications" id="publications" aria-labelledby="publicationsTitle" tabindex="-1">
     <div class="panel-head"><span>03</span><h2 id="publicationsTitle">Publications</h2></div>
     <div class="section-intro"><p class="section-kicker">RESEARCH LIBRARY</p><p>Published work and research in progress.</p></div>
@@ -139,7 +152,9 @@
       </div></article>
     {% else %}<p class="empty">No publications have been published yet.</p>{% endfor %}</div>
   </article>
+{% endif %}
 
+{% if not room_id or room_id == 'outreach' %}
   <article class="room-panel section-outreach" id="outreach" aria-labelledby="outreachTitle" tabindex="-1">
     <div class="panel-head"><span>04</span><h2 id="outreachTitle">Clubs &amp; Outreach</h2></div>
     {% if data.club %}<div class="organization-strip" aria-label="Organizations">{% for item in data.club %}
@@ -156,7 +171,9 @@
       </div></article>
     {% else %}<p class="empty">No outreach activities have been published yet.</p>{% endfor %}</div>
   </article>
+{% endif %}
 
+{% if not room_id or room_id == 'certificates' %}
   <article class="room-panel section-certificates" id="certificates" aria-labelledby="certificatesTitle" tabindex="-1">
     <div class="panel-head"><span>05</span><h2 id="certificatesTitle">Certificates</h2></div>
     <label class="credential-search" for="certificateSearch"><span>Search credentials</span><input id="certificateSearch" type="search" placeholder="Title, issuer or category" autocomplete="off"></label>
@@ -170,7 +187,9 @@
       </article>
     {% else %}<p class="empty credential-empty">No certificates have been published yet.</p>{% endfor %}<p class="empty credential-no-results" hidden>No credentials match this search.</p></div>
   </article>
+{% endif %}
 
+{% if not room_id or room_id == 'trophies' %}
   <article class="room-panel section-trophies" id="trophies" aria-labelledby="trophiesTitle" tabindex="-1">
     <div class="panel-head"><span>06</span><h2 id="trophiesTitle">Trophy Room</h2></div>
     <div class="trophy-display">{% for item in data.crest %}
@@ -183,7 +202,9 @@
       </article>
     {% else %}<p class="empty">No awards have been published yet.</p>{% endfor %}</div>
   </article>
+{% endif %}
 
+{% if not room_id or room_id == 'gallery' %}
   <article class="room-panel section-gallery" id="gallery" aria-labelledby="galleryTitle" tabindex="-1">
     <div class="panel-head"><span>07</span><h2 id="galleryTitle">Event Gallery</h2></div>
     <div class="filters gallery-filters" role="group" aria-label="Filter event gallery"><button class="filter active" data-filter="all" data-filter-target="event-grid" type="button" aria-pressed="true">All events</button>{% for category in data.gallery_categories %}<button class="filter" data-filter="{{ category|lower }}" data-filter-target="event-grid" type="button" aria-pressed="false">{{ category }}</button>{% endfor %}</div>
@@ -195,8 +216,10 @@
       </article>
     {% else %}<p class="empty">No event albums have been published yet.</p>{% endfor %}</div>
   </article>
+{% endif %}
 
   {% if profile.get('location_label') or profile.get('location_address') %}
+{% if not room_id or room_id == 'location' %}
   <article class="room-panel section-map" id="location" aria-labelledby="locationTitle" tabindex="-1">
     <div class="panel-head"><span>◎</span><h2 id="locationTitle">Location</h2></div>
     <div class="contact-layout location-layout">
@@ -211,8 +234,10 @@
       {% endif %}
     </div>
   </article>
+{% endif %}
   {% endif %}
 
+{% if not room_id or room_id == 'contact' %}
   <article class="room-panel contact-panel section-contact" id="contact" aria-labelledby="contactTitle" tabindex="-1">
     <div class="panel-head"><span>08</span><h2 id="contactTitle">Contact</h2></div>
     <div class="contact-layout"><div class="contact-intro"><p class="section-kicker">START A CONVERSATION</p><h3>Have a project or opportunity in mind?</h3><p>Use a published contact channel or prepare a message below.</p>
@@ -230,9 +255,10 @@
     </form>{% else %}<p class="empty contact-unavailable">A public email address has not been provided, so the message form is unavailable. Contact links appear here when published.</p>{% endif %}
     </div>
   </article>
+{% endif %}
 </section>
 
-{% if data.block %}
+{% if not room_id and data.block %}
 <section class="content-grid" aria-label="Additional portfolio information">
   {% for item in data.block %}
     <article class="room-panel" id="custom-block-{{ item.slug }}">
@@ -259,14 +285,14 @@
   {% if profile.get('name') %}<p><strong>{{ profile.name }}</strong>{% if profile.get('role') %} · {{ profile.role }}{% endif %}</p>{% endif %}
   {% if profile.get('tagline') %}<p>{{ profile.tagline }}</p>{% endif %}
   <nav aria-label="Quick navigation">
-    <a href="#about">About &amp; Career</a>
-    <a href="#projects">Projects &amp; Innovation</a>
-    <a href="#publications">Publications</a>
-    <a href="#outreach">Clubs &amp; Outreach</a>
-    <a href="#certificates">Certificates</a>
-    <a href="#trophies">Trophy Room</a>
-    <a href="#gallery">Event Gallery</a>
-    <a href="#contact">Contact</a>
+    <a href="{{ url_for('public.room', room_id='about', lang=lang) }}">About &amp; Career</a>
+    <a href="{{ url_for('public.room', room_id='projects', lang=lang) }}">Projects &amp; Innovation</a>
+    <a href="{{ url_for('public.room', room_id='publications', lang=lang) }}">Publications</a>
+    <a href="{{ url_for('public.room', room_id='outreach', lang=lang) }}">Clubs &amp; Outreach</a>
+    <a href="{{ url_for('public.room', room_id='certificates', lang=lang) }}">Certificates</a>
+    <a href="{{ url_for('public.room', room_id='trophies', lang=lang) }}">Trophy Room</a>
+    <a href="{{ url_for('public.room', room_id='gallery', lang=lang) }}">Event Gallery</a>
+    <a href="{{ url_for('public.room', room_id='contact', lang=lang) }}">Contact</a>
   </nav>
 </dialog>
 {% endblock %}
