@@ -208,7 +208,7 @@
   });
   $('#contactForm')?.addEventListener('input', (event) => {
     const form = event.currentTarget;
-    if (!form.dataset.started) form.dataset.started = String(Date.now());
+    if (!form.dataset.started) form.dataset.started = String(Date.now() / 1000);
   });
 
   $$('.shortlist').forEach((button) => button.addEventListener('click', () => {

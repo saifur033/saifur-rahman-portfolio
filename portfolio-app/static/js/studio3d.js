@@ -43,9 +43,9 @@
         const lookTarget = new THREE.Vector3(0, 2.15, -1.7);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileView ? 1 : 1.75));
         renderer.setSize(width, height);
-        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.enabled = !mobileView;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;

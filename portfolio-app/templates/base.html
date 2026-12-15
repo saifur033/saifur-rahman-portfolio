@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ profile.get('tagline') or 'Professional portfolio and work.' }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ profile.get('name') or 'Portfolio' }}">
+  <meta property="og:description" content="{{ profile.get('tagline') or 'Professional portfolio and work.' }}">
+  <meta name="twitter:card" content="summary">
   <title>{% block title %}{{ profile.get('name') or 'Portfolio' }} · Portfolio{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
