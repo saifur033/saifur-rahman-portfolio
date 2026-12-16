@@ -84,6 +84,9 @@ class PortfolioSmokeTest(unittest.TestCase):
             for unrelated in (b"EWU Robotics Club", b"Skills Canvas", b"Job Utsob", b"Career Expo", b"internship candidates"):
                 self.assertNotIn(unrelated, outreach)
             self.assertIn(b"GSTU Radio", outreach)
+            self.assertEqual(outreach.count(b'class="outreach-card"'), 13)
+            for slug in ('dhaka-center', 'weekly', 'campus-interview', 'campus-guidance'):
+                self.assertEqual(outreach.count(f'id="{slug}"'.encode()), 1)
             about = client.get("/rooms/about").data
             self.assertIn(b'/rooms/about#events', about)
             self.assertIn(b'id="events"', about)

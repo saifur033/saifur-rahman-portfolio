@@ -189,20 +189,39 @@
     {% if session.get("admin_id") or (request.remote_addr in ("127.0.0.1", "::1") and request.host.split(":")[0] in ("127.0.0.1","localhost")) %}
     <p class="studio-link"><a class="btn" href="/studio/activity/new">+ Add meeting or collaboration</a></p>
     {% endif %}
-    <div class="section-heading outreach-heading"><div><p class="section-kicker">DATA SOLUTION 360</p><h3>Meetings with universities and student organizations</h3></div></div>
-    <div class="outreach-timeline">{% for item in data.activity %}
-      <article id="{{ item.slug }}" class="outreach-entry"><div class="activity-date">{{ item.data.get('date', '') }}</div><div class="activity-marker" aria-hidden="true"></div><div class="activity-copy"><span class="activity-type">{{ item.data.get('type', 'Activity') }}</span><h3>{{ item.title }}</h3>
-        {% if item.data.get('organization') %}<p>{{ item.data.organization }}</p>{% endif %}
-        {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
-        {% if item.data.get('image_filename') %}
+    <p class="section-kicker">DATA SOLUTION 360</p>
+    <nav class="outreach-index" aria-label="Outreach sections">
+      <a href="#partnerships">University partnerships &darr;</a>
+      <a href="#campus-team">Campus team &darr;</a>
+    </nav>
+    {% for team, anchor, heading in [(false, 'partnerships', 'University and club discussions'), (true, 'campus-team', 'Campus recruitment and coordination')] %}
+    <section class="outreach-group" id="{{ anchor }}">
+      <h3>{{ heading }}</h3>
+      <div class="outreach-grid">
+      {% for item in data.activity if item.data.get('team', false) == team %}
+        <article id="{{ item.slug }}" class="outreach-card">
+          {% if item.data.get('image_filename') %}
           {% set src = url_for('public.media', filename=item.data.image_filename) %}
-          <button class="previewable outreach-photo" data-description="{{ item.data.get('description','') }}" data-image="{{ src }}" data-title="{{ item.title }}" aria-label="Enlarge meeting image for {{ item.title }}">
-            <img loading="lazy" src="{{ src }}" alt="{{ item.title }} outreach highlight"><span>View full image &#8599;</span>
+          <button type="button" class="previewable outreach-photo" data-description="{{ item.data.get('description','') }}" data-image="{{ src }}" data-title="{{ item.title }}" aria-label="View full image for {{ item.title }}">
+            <img loading="lazy" src="{{ src }}" alt="{{ item.title }}">
           </button>
-        {% endif %}
-        {% if item.data.get('contribution') or item.data.get('outcome') %}<details class="activity-details"><summary>Contribution &amp; outcome</summary>{% if item.data.get('contribution') %}<p><strong>Contribution</strong> · {{ item.data.contribution }}</p>{% endif %}{% if item.data.get('outcome') %}<p><strong>Outcome</strong> · {{ item.data.outcome }}</p>{% endif %}</details>{% endif %}
-      </div></article>
-    {% else %}<p class="empty">No outreach activities have been published yet.</p>{% endfor %}</div>
+          {% endif %}
+          <div class="outreach-text">
+            <span class="section-kicker">{{ item.data.get('type', 'Meeting') }}{% if item.data.get('date') %} &middot; {{ item.data.date }}{% endif %}</span>
+            <h4>{{ item.title }}</h4>
+            {% if item.data.get('organization') %}<p>{{ item.data.organization }}</p>{% endif %}
+            <p>{{ item.data.get('description','') }}</p>
+            {% if item.data.get('contribution') or item.data.get('outcome') %}
+            <details><summary>Contribution &amp; outcome</summary>
+              <p>{{ item.data.get('contribution','') }} {{ item.data.get('outcome','') }}</p>
+            </details>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
   </article>
 {% endif %}
 
