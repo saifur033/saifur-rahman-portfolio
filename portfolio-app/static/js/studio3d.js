@@ -662,7 +662,7 @@
             about: { x: -8.85, z: -9.1, label: 'About & Career', door: 'about', section: 'about' },
             projects: { x: -6.32, z: -9.1, label: 'Projects & Innovation', door: 'projects', section: 'projects' },
             publications: { x: -3.79, z: -9.1, label: 'Publications', door: 'publications', section: 'publications' },
-            outreach: { x: -1.26, z: -9.1, label: 'Clubs & Outreach', door: 'outreach', section: 'outreach' },
+            outreach: { x: -1.26, z: -9.1, label: 'Partnerships & Outreach', door: 'outreach', section: 'outreach' },
             certificates: { x: 1.26, z: -9.1, label: 'Certificates', door: 'certificates', section: 'certificates' },
             trophies: { x: 3.79, z: -9.1, label: 'Trophy Room', door: 'trophies', section: 'trophies' },
             gallery: { x: 6.32, z: -9.1, label: 'Event Gallery', door: 'gallery', section: 'gallery' },

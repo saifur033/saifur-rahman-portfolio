@@ -81,19 +81,20 @@
       </div>
       <div class="skills-block"><h3 class="subheading">Skills</h3><div class="chips">{% for item in data.skill %}<span>{{ item.title }}{% if item.data.get('level') %}<small>{{ item.data.level }}</small>{% endif %}</span>{% else %}<p class="empty">No skills have been published yet.</p>{% endfor %}</div></div>
     </div>
-    <p id="hiring">{{ cv.stories[0][4] }}</p><p id="records">{{ cv.stories[1][4] }}</p>
+    <p id="hiring">{{ cv.stories[0][4] }} <a href="/rooms/gallery#album-diu">View interview photo</a></p>
+    <p>I led an online session for P2E internship candidates, explained the role and assigned practical tasks to assess their skills before selection.</p><p id="records">{{ cv.stories[1][4] }}</p>
     <details><summary>Ask about my experience</summary>
     <label>Search my work <input type="search" id="question" placeholder="Try Python or recruitment"></label>
     <div id="answers" aria-live="polite">
     {% for topic,key,context,title,body,repo,terms in cv.stories %}
-      <p data-terms="{{ terms }} {{ topic }}"><a href="/rooms/{{ 'publications' if key=='research' else 'projects' if repo else 'outreach' if topic=='Communication' else 'about' }}#{{ key }}">{{ title }} ↗</a> · {{ body }}</p>
+      <p data-terms="{{ terms }} {{ topic }}"><a href="/rooms/{{ 'publications' if key=='research' else 'projects' if repo else 'outreach' if key=='outreach' else 'about' }}#{{ key }}">{{ title }} ↗</a> · {{ body }}</p>
     {% endfor %}
     <span hidden>No matching experience found.</span></div></details>
     <script defer src="/static/ask.js"></script>
     <div class="timeline-wrap"><div class="section-heading"><div><p class="section-kicker">THE JOURNEY</p><h3>Professional experience</h3></div><span>{{ data.career|length }} milestones</span></div>
       <div class="career-timeline">
         {% for item in data.career %}
-          <details class="career-milestone" {% if item.slug == 'cps-trainer' %}id="cps-trainer" open{% elif loop.first %}open{% endif %}>
+          <details class="career-milestone" {% if item.slug == 'Skills Canvas' %}id="events" open{% elif item.slug == 'cps-trainer' %}id="cps-trainer" open{% elif loop.first %}open{% endif %}>
             <summary><span class="timeline-marker" aria-hidden="true"></span><span class="milestone-period">{{ item.data.get('period', '') }}</span><span class="milestone-title">{{ item.title }}</span><span class="milestone-org">{{ item.data.get('organization', '') }}</span><span class="milestone-type">{{ item.data.get('type', 'Milestone') }}</span></summary>
             {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
             {% if item.slug == 'skills-navigator' %}<p><a href="/rooms/gallery#album-navigator-announcement">Team announcement ↗</a> · <a href="/rooms/gallery#album-team">May team award ↗</a> · <a href="/rooms/certificates#credential-skills-navigator">View certificate of appreciation ↗</a></p>{% endif %}
@@ -188,13 +189,7 @@
     {% if session.get("admin_id") or (request.remote_addr in ("127.0.0.1", "::1") and request.host.split(":")[0] in ("127.0.0.1","localhost")) %}
     <p class="studio-link"><a class="btn" href="/studio/activity/new">+ Add meeting or collaboration</a></p>
     {% endif %}
-    {% if data.club %}<div class="organization-strip" aria-label="Organizations">{% for item in data.club %}
-      <a class="organization-mark" href="{{ url_for('public.club_detail', slug=item.slug) }}">
-        {% if item.data.get('image_filename') and not item.data.image_filename.lower().endswith('.pdf') %}<img src="{{ url_for('public.media', filename=item.data.image_filename) }}" alt="" loading="lazy">{% else %}<span class="organization-monogram" aria-hidden="true">{{ item.title[:1] }}</span>{% endif %}
-        <span><strong>{{ item.title }}</strong>{% if item.data.get('institution') %}<small>{{ item.data.institution }}</small>{% endif %}{% if item.data.get('relationship') %}<small>{{ item.data.relationship }}</small>{% endif %}</span><span aria-hidden="true">↗</span>
-      </a>
-    {% endfor %}</div>{% endif %}
-    <div class="section-heading outreach-heading"><div><p class="section-kicker">WORKPLACE OUTREACH</p><h3>Meetings, collaborations &amp; events</h3></div></div>
+    <div class="section-heading outreach-heading"><div><p class="section-kicker">DATA SOLUTION 360</p><h3>Meetings with universities and student organizations</h3></div></div>
     <div class="outreach-timeline">{% for item in data.activity %}
       <article id="{{ item.slug }}" class="outreach-entry"><div class="activity-date">{{ item.data.get('date', '') }}</div><div class="activity-marker" aria-hidden="true"></div><div class="activity-copy"><span class="activity-type">{{ item.data.get('type', 'Activity') }}</span><h3>{{ item.title }}</h3>
         {% if item.data.get('organization') %}<p>{{ item.data.organization }}</p>{% endif %}

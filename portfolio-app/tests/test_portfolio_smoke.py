@@ -80,7 +80,13 @@ class PortfolioSmokeTest(unittest.TestCase):
                                   MEDIA_DIR=Path(folder), WTF_CSRF_ENABLED=False))
             client = app.test_client()
             self.assertIn(b"EWU Robotics Club", client.get("/rooms/about").data)
-            self.assertNotIn(b"EWU Robotics Club", client.get("/rooms/outreach").data)
+            outreach = client.get("/rooms/outreach").data
+            for unrelated in (b"EWU Robotics Club", b"Skills Canvas", b"Job Utsob", b"Career Expo", b"internship candidates"):
+                self.assertNotIn(unrelated, outreach)
+            self.assertIn(b"GSTU Radio", outreach)
+            about = client.get("/rooms/about").data
+            self.assertIn(b'/rooms/about#events', about)
+            self.assertIn(b'id="events"', about)
             self.assertIn(b"Excel Essentials", client.get("/rooms/certificates").data)
             self.assertEqual(client.get("/studio/gallery/new", follow_redirects=True).request.path, "/studio/setup")
             with client.session_transaction() as session:
