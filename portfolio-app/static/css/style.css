@@ -3210,3 +3210,7 @@ button.trophy-art {
 #ambassadors a {text-decoration:underline}
 .event-card[data-category="campus leadership"] .event-image {height:auto;aspect-ratio:1}
 .event-card[data-category="campus leadership"] img {object-fit:contain}
+
+.trophy-piece {scroll-margin-top:145px}
+.event-card[data-category="recognition"] .event-image {height:auto;aspect-ratio:1}
+.event-card[data-category="recognition"] img {object-fit:contain}
