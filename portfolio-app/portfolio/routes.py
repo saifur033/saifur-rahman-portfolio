@@ -55,7 +55,23 @@ def inject_globals():
     return {"profile":profile_data(),"get_items":get_items,"current_lang":"bn" if request.args.get("lang") == "bn" else "en","portfolio_rooms":ROOMS}
 @bp.route("/")
 def home():
-    return render_portfolio()
+    import os
+    from . import profile
+    return render_template("recruiter.html", p=profile,
+                           origin=os.getenv("PORTFOLIO_ORIGIN", "").rstrip("/"))
+
+
+@bp.route("/sitemap.xml")
+def sitemap():
+    import os
+    from flask import Response
+    from markupsafe import escape
+    origin = os.getenv("PORTFOLIO_ORIGIN", "").rstrip("/")
+    if not origin:
+        abort(404)
+    return Response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                    f'<url><loc>{escape(origin)}/</loc></url></urlset>',
+                    mimetype="application/xml")
 
 @bp.route("/rooms/<room_id>")
 def room(room_id):

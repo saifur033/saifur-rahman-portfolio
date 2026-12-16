@@ -26,9 +26,23 @@ class PortfolioSmokeTest(unittest.TestCase):
             page = client.get('/')
             self.assertEqual(page.status_code, 200)
             html = page.get_data(as_text=True)
+            for anchor in ("work", "experience", "about", "ask", "contact"):
+                self.assertIn(f'id="{anchor}"', html)
+            self.assertIn("100+ CVs", html)
+            self.assertIn("linkedin.com/in/saifurrahman019/", html)
+            self.assertNotIn("mailto:", html)
+            from unittest.mock import patch
+            with patch.dict(os.environ, PORTFOLIO_ORIGIN="https://example.test"):
+                self.assertIn(b'https://example.test/', client.get('/sitemap.xml').data)
+                self.assertIn(b'rel="canonical"', client.get('/').data)
+
+            # Exercise the original lobby renderer independently of the new home.
+            from portfolio.routes import render_portfolio
+            with app.test_request_context('/'):
+                html = render_portfolio()
             for element in ('sr-recruiter', 'hr-insight', 'quickPanel', 'studio3d'):
                 self.assertIn(f'id="{element}"', html)
-            self.assertIn('<html lang="bn">', client.get('/?lang=bn').get_data(as_text=True))
+            self.assertIn('<html lang="en">', client.get('/?lang=bn').get_data(as_text=True))
             self.assertLess(html.index('id="studio3d"'), html.index('id="heroTitle"'))
             self.assertIn('class="route-btn active" data-route="research" type="button" aria-pressed="true"', html)
             self.assertNotIn('class="route-btn active" data-route="journey"', html)
@@ -53,7 +67,7 @@ class PortfolioSmokeTest(unittest.TestCase):
             self.assertEqual(dashboard.mimetype, 'image/png')
             self.assertTrue(dashboard.data.startswith(b'\x89PNG\r\n\x1a\n'))
             dashboard.close()
-            token = re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
+            token = re.search(r'name="csrf_token" value="([^"]+)"', room_html).group(1)
             response = client.post('/contact', data={
                 'csrf_token': token, 'ts': str(time.time() - 5),
                 'name': 'Test Visitor', 'email': 'visitor@example.test', 'message': 'Test message',

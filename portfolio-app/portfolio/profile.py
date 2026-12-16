@@ -1,0 +1,45 @@
+"""Public copy shared by the site, local search and printable resume."""
+
+jobs = [
+    ("Jul 2026 – Present", "Communication & Outreach Executive", "Data Solution 360 Ltd.",
+     "I interview intern, CL and CA candidates, manage training registrations and verify certificates. I supported reporting and certificate tracking automation with Google Sheets and Apps Script."),
+    ("Jun – Jul 2026", "Program Manager", "Quantum School Bangladesh",
+     "I scheduled bootcamp sessions and tracked enrollment, class records and mentor and student performance with the campus and marketing teams."),
+    ("Dec 2025 – Jun 2026", "Financial Associate", "MetLife Bangladesh",
+     "I communicated with 15 to 20 clients, prepared policy documents and coordinated onboarding."),
+    ("Jun – Oct 2025", "Senior Associate Head of Events", "Skills Canvas",
+     "I led a team of more than 20 people, coordinated volunteers and logistics, and increased participation by 30%."),
+]
+
+# Topic, anchor, context, title, public answer, project repository, search terms
+stories = [
+    ("HR & operations", "hiring", "Data Solution 360 · Recruitment", "Hiring at DIU Job Utsob",
+     "At a busy job fair, the recruitment team needed to move applicants from CV collection to interviews on site. I collected 100+ CVs, coordinated 15 to 20 on-the-spot interviews and supported shortlisting.",
+     "", "hr recruiting hiring interviews screening candidates administration"),
+    ("HR & operations", "records", "Data Solution 360 · Administration", "Training records and certificates",
+     "Training programs needed accurate records from registration through certificate verification. I managed registrations, kept program records and helped automate reporting and certificate tracking using Google Sheets and Apps Script.",
+     "", "operations admin automation reporting registration"),
+    ("AI & ML", "attrition", "Technical project · Python", "HR Insight AI",
+     "Which employees might leave? I built a Python classification project to analyze employee attrition. The repository contains the model documentation and analysis.",
+     "HR-Insight-AI", "machine learning ai ml data science turnover"),
+    ("AI & ML", "captions", "Team project · Python and Streamlit", "InspiroAI",
+     "The project explored how the language of a caption relates to its reach. I contributed to caption and emotion analysis and reach prediction using Python and Streamlit.",
+     "InspiroAI", "social media text machine learning"),
+    ("AI & ML", "research", "Research · ICIDA 2025 · arXiv", "TumorXAI",
+     "Our research addressed brain tumor classification in MRI scans. I contributed to model analysis and documentation.",
+     "", "paper publication medical"),
+    ("Communication", "outreach", "Data Solution 360 · Outreach", "University outreach",
+     "Students needed information about training opportunities. I coordinated university workshops and seminars, communicated with participants and supported outreach for the UNICEF-partnered Passport to Earning initiative.",
+     "", "p2e communication learners"),
+    ("Communication", "events", "Skills Canvas · Event leadership", "Growing event participation",
+     "To bring more people into events, I led a 20+ member operations team and coordinated volunteer assignments and logistics. Participation increased by 30%.",
+     "", "leadership team management"),
+]
+
+education = ("I completed a BSc in Computer Science & Engineering with a Data Science major at East West University in May 2026. "
+             "In September 2026, I started an MSc in Artificial Intelligence & Machine Learning there.")
+skills = "CV screening, shortlisting, interview coordination, documentation, reporting, stakeholder coordination, Excel, Google Workspace, Apps Script, Power BI, Python and Canva."
+summary = "I help teams screen candidates, coordinate interviews and run training programs. I also use Python to explore HR questions like employee attrition."
+impact = "I supported education and training outreach that drove 2,000+ learner enrollments."
+linkedin = "https://www.linkedin.com/in/saifurrahman019/"
+github = "https://github.com/saifur033"

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% set title = 'Saifur Rahman | Recruitment, Operations & Applied AI' %}
+<title>{{ title }}</title>
+<meta name="description" content="{{ p.summary }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ p.impact }}">
+<meta property="og:type" content="website">
+{% if origin %}<link rel="canonical" href="{{ origin }}/"><meta property="og:url" content="{{ origin }}/">{% endif %}
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="/static/recruiter.css">
+<script src="/static/ask.js" defer></script>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<a class="logo" href="#top" aria-label="Saifur Rahman home">SR<span>.</span></a>
+<nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#ask">Ask me</a></nav>
+<a class="contact" href="#contact">Get in touch <span>↗</span></a>
+<button id="menu" hidden aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+<main id="main">
+<section class="hero">
+<div>
+<div class="label"><i></i> Recruitment &amp; operations</div>
+<h1>Saifur <em>Rahman</em></h1>
+<p>{{ p.summary }}</p>
+<div class="actions"><a class="primary" href="#work">Explore my work <span>↓</span></a>
+<button id="print" hidden>Print résumé <span>↗</span></button></div>
+</div>
+{% include 'terrain.svg' %}
+</section>
+<section class="numbers" aria-label="Highlights">
+{% for number,caption,anchor in [('100+','CVs collected at DIU Job Utsob','hiring'),('15–20','On-site interviews coordinated','hiring'),('2,000+','Learner enrollments through outreach','about')] %}
+<a href="#{{ anchor }}"><strong>{{ number }}</strong>{{ caption }}</a>
+{% endfor %}
+</section>
+<section id="work">
+<div class="heading"><h2>Selected work</h2>
+<div id="filters" hidden aria-label="Filter work" role="group">
+{% for topic in ['All','HR & operations','AI & ML','Communication'] %}<button aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ topic }}</button>{% endfor %}
+</div></div>
+<div class="grid">
+{% for topic,key,context,name,body,repo,terms in p.stories %}
+<article id="{{ key }}" data-topic="{{ topic }}" data-search="{{ terms }}">
+<div class="label">{{ context }}</div><h3>{{ name }}</h3><p>{{ body }}</p>
+{% if repo %}<a href="{{ p.github }}/{{ repo }}">View project on GitHub ↗</a>{% endif %}
+{% if loop.first %}<ol aria-label="Recruitment process"><li>Collect CVs</li><li>Coordinate interviews</li><li>Support shortlisting</li></ol>{% endif %}
+</article>
+{% endfor %}
+</div></section>
+<section id="experience"><h2>Experience</h2>
+{% for date,role,org,body in p.jobs %}
+<div class="job" id="job{{ loop.index }}" data-search="employment experience career"><div>{{ date }}</div><div><h3>{{ role }}</h3><b>{{ org }}</b><p>{{ body }}</p></div></div>
+{% endfor %}</section>
+<section id="about"><h2>About me</h2>
+<div><p data-search="impact enrollment outreach" id="impact">{{ p.impact }} My work spans recruitment support, program administration and communication.</p>
+<h3>Education</h3><p id="education" data-search="degree study university coursework developing">{{ p.education }}</p>
+<h3>Campus leadership</h3><p id="club" data-search="robotics">At EWU Robotics Club, I coordinated sponsor communication and event logistics as PR &amp; Operations Coordinator (Jan 2025 – Jan 2026). As General Secretary (Jan – Sep 2026), I led administrative planning and executive coordination.</p>
+<h3>Skills &amp; tools</h3><p id="skills" data-search="skills tools software">{{ p.skills }}</p></div></section>
+<section id="ask" hidden><h2>Ask about my experience</h2>
+<p>Search this portfolio privately in your browser.</p>
+<form><input aria-label="Question about my experience" placeholder="What have you done in HR?" maxlength="160" required><button class="primary">Ask ↗</button></form>
+<div id="tips"><button>Recruitment</button><button>Machine learning</button><button>Skills</button><button>Education</button></div>
+<div role="status" id="answer"></div></section>
+</main>
+<footer id="contact" data-search="contact connect message"><h2>Get in touch</h2><p>Message me on LinkedIn about recruitment, operations or outreach roles.</p>
+<a href="{{ p.linkedin }}">LinkedIn ↗</a> <a href="{{ p.github }}">GitHub ↗</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

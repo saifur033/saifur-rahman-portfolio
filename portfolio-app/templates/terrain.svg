@@ -1,0 +1,17 @@
+<svg viewBox="0 0 550 430" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#8192ad"/></pattern>
+<clipPath id="field"><rect x="11" y="15" width="528" height="400"/></clipPath>
+</defs>
+<rect x="13" y="16" width="524" height="398" fill="url(#dots)" opacity=".6"/>
+<circle cx="367" cy="128" r="81" fill="#d85826"/>
+<g clip-path="url(#field)" stroke="#1746ca" fill="#faf8f2">
+{% for j in range(65) %}
+<path stroke-width="1.45" d="M 0 {{ 236+j*1.1 }} C 125 {{ 255+j*3 }} 136 {{ -82+j*6 }} 290 {{ 196+j*2.5 }} S 486 {{ 116+j*2 }} 560 {{ 171+j*1.7 }} V430 H0Z"/>
+{% endfor %}
+{% for j in range(50) %}
+<path stroke-width="1.6" d="M0 {{ 294+j*1.6 }} C142 {{ 197+j*4 }} 186 {{ 415-j*1.6 }} 321 {{ 240+j*2.7 }} S 476 {{ 185+j*3.9 }} 552 {{ 234+j*2 }} V430 H0Z"/>
+{% endfor %}
+</g>
+<path d="M3 16h16m-8 -8v16M531 16h16m-8 -8v16M3 414h16m-8 -8v16M531 414h16m-8 -8v16" stroke="#10203e" stroke-width="1.5"/>
+</svg>
