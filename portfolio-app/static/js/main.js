@@ -127,6 +127,10 @@
     if (!dialog || !image) return;
     $('#previewTitle').textContent = button.dataset.title || '';
     $('#previewDescription').textContent = button.dataset.description || '';
+    const original = $('#previewOriginal');
+    original.hidden = !button.dataset.image;
+    original.href = button.dataset.image || '';
+    image.alt = button.querySelector('img')?.alt || button.dataset.title || '';
     image.hidden = !button.dataset.image;
     image.src = button.dataset.image || '';
     if (typeof dialog.showModal === 'function') dialog.showModal();
