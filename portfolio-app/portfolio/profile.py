@@ -61,11 +61,22 @@ def room_defaults():
         "skill": [entry(skill, skill) for skill in skills.rstrip(".").replace(" and ", ", ").split(", ")],
         "career": [entry(role, org, period=date, organization=org, description=body)
                    for date, role, org, body in jobs] + [
+            entry("Event Navigator", "skills-navigator", period="Jan – Jul 2025",
+                  organization="Skills Canvas", type="Events",
+                  description="Skills Canvas named me Best Performer of the Month in January 2025 and later recognized my service as an Event Navigator."),
             entry("Trainer · Citizen Perception Survey", "cps-trainer", period="February 2025",
                   organization="Solvers", type="Project assignment", description=survey_description)],
         "gallery": [entry(survey_title, "cps-cumilla", category="Training", date="February 2025",
                           caption=survey_description,
                           image_alt="Participants facing a projected mobile screen during the Cumilla training session.")],
+        "campus": [
+            entry("Phitron", "phitron-ewu", period="2025",
+                  description="I represented Phitron at East West University as a member of the Phitronista ’25 campus ambassador program."),
+            entry("North South University Tech Fest", "nsu-tech-fest", period="2025",
+                  description="I represented East West University as a campus ambassador for NSU Tech Fest 2025."),
+            entry("Panacea Research Center", "panacea-ewu",
+                  description="I served as Panacea Research Center’s campus ambassador at East West University."),
+        ],
         "project": [entry(title, key, summary=body, category="Machine learning",
                           github=f"{github}/{repo}", technologies=context.split(" · ")[1])
                     for _, key, context, title, body, repo, _ in stories if repo],
@@ -77,7 +88,8 @@ def room_defaults():
                   description="I led club operations, administrative planning and executive coordination."),
             entry("PR & Operations Coordinator", "coordinator", period="Jan 2025 – Jan 2026",
                   organization="EWU Robotics Club", type="Panel leadership",
-                  description="I coordinated sponsor communication, event logistics and documentation."),
+                  description="On the sixth executive committee, I coordinated sponsor communication, event logistics and documentation."),
+            entry("Associate Executive", "associate-executive", organization="EWU Robotics Club", type="Club role"),
         ],
         "activity": [
             entry("University workshops and seminars", "universities", type="Data Solution 360 · Outreach",
@@ -89,6 +101,12 @@ def room_defaults():
             entry("Skills Canvas", "events", type="Event operations", description=stories[6][4]),
         ],
         "certificate": [
+            entry("Best Campus Ambassador", "mpm-robotics", issuer="Midpoint Matrix",
+                  issue_date="25 October 2024", category="Award",
+                  description="I won the Best Campus Ambassador award at the MpM National Robotics Quiz Carnival 2024."),
+            entry("Event Navigator", "skills-navigator", issuer="Skills Canvas",
+                  issue_date="October 2025", category="Appreciation",
+                  description="Skills Canvas recognized my contributions as an Event Navigator from January to July 2025."),
             entry("Citizen Perception Survey · Trainer Attestation", "cps-attestation",
                   issuer="Bangladesh Bureau of Statistics · Cumilla", category="Trainer · February 2025",
                   description="The district coordinator confirmed that I delivered the training on behalf of Solvers and commended the digital materials and teaching methods."),
@@ -111,6 +129,11 @@ def room_defaults():
             entry("Primary Aspects of Data Analysis (Excel & Power BI Modules)", "ds360-analysis",
                   issuer="Data Solution 360", category="Participation · 26–30 September 2024"),
         ],
-        "crest": [entry("Best Ambassador", "ambassador", organization="TCL Global Bangladesh"),
-                  entry("Team of the Month · 3 consecutive months", "team", organization="Skills Canvas")],
+        "crest": [
+                  entry("Best Campus Ambassador", "mpm-robotics", issuer="Midpoint Matrix",
+                        date="25 October 2024", description="MpM National Robotics Quiz Carnival 2024"),
+                  entry("Best Performer of the Month", "skills-performer", issuer="Skills Canvas",
+                        date="January 2025", description="Skills Canvas recognized my individual performance during my time as an Event Navigator."),
+                  entry("Best Ambassador", "ambassador", issuer="TCL Global Bangladesh"),
+                  entry("Team of the Month · 3 consecutive months", "team", issuer="Skills Canvas")],
     }

@@ -3200,3 +3200,13 @@ button.trophy-art {
  #album-cps-cumilla .event-caption {grid-area:1/2;padding:28px}
  #album-cps-cumilla .album-strip {grid-area:2/2;padding:0 28px 20px}
 }
+
+#ambassadors {scroll-margin-top:145px}
+.campus-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:18px;margin-top:20px}
+.campus-list article {padding:16px;border:1px solid var(--line);border-radius:14px}
+.campus-list h4 {font-size:1.1rem;margin:12px 0}
+.campus-poster {display:block;cursor:zoom-in;border:0;padding:0;background:transparent;width:min(100%,220px);margin:12px auto}
+.campus-poster img {width:100%;border-radius:10px}
+#ambassadors a {text-decoration:underline}
+.event-card[data-category="campus leadership"] .event-image {height:auto;aspect-ratio:1}
+.event-card[data-category="campus leadership"] img {object-fit:contain}

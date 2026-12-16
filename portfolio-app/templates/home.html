@@ -96,6 +96,7 @@
           <details class="career-milestone" {% if item.slug == 'cps-trainer' %}id="cps-trainer" open{% elif loop.first %}open{% endif %}>
             <summary><span class="timeline-marker" aria-hidden="true"></span><span class="milestone-period">{{ item.data.get('period', '') }}</span><span class="milestone-title">{{ item.title }}</span><span class="milestone-org">{{ item.data.get('organization', '') }}</span><span class="milestone-type">{{ item.data.get('type', 'Milestone') }}</span></summary>
             {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
+            {% if item.slug == 'skills-navigator' %}<p><a href="/rooms/certificates#credential-skills-navigator">View certificate of appreciation ↗</a></p>{% endif %}
             {% if item.slug == 'cps-trainer' %}<p><a href="/rooms/gallery#album-cps-cumilla">View training session ↗</a> · <a href="/rooms/certificates#credential-cps-attestation">Trainer attestation ↗</a></p>{% endif %}
           </details>
         {% else %}<p class="empty">No career or education entries have been published yet.</p>{% endfor %}
@@ -103,14 +104,29 @@
     </div>
     <div class="timeline-wrap" id="leadership"><div class="section-heading"><div><p class="section-kicker">CAMPUS LEADERSHIP</p><h3>Club panel experience</h3></div><span>{{ data.leadership|length }} milestones</span></div>
       <div class="career-timeline">
+        {% macro poster(item) %}
+          {% if item.data.get('image_filename') %}
+          {% set src = url_for('public.media', filename=item.data.image_filename) %}
+          <button class="previewable campus-poster" data-title="{{ item.title }}" data-image="{{ src }}" aria-label="Enlarge {{ item.title }} announcement"><img src="{{ src }}" loading="lazy" alt="Saifur Rahman · {{ item.title }} announcement"></button>
+          {% endif %}
+        {% endmacro %}
         {% for item in data.leadership %}
           <details class="career-milestone" open>
             <summary><span class="timeline-marker" aria-hidden="true"></span><span class="milestone-period">{{ item.data.get('period', '') }}</span><span class="milestone-title">{{ item.title }}</span><span class="milestone-org">{{ item.data.get('organization', '') }}</span><span class="milestone-type">{{ item.data.get('type', 'Milestone') }}</span></summary>
             {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
+            {{ poster(item) }}
           </details>
-        {% else %}<p class="empty">No career or education entries have been published yet.</p>{% endfor %}
+        {% endfor %}
       </div>
     </div>
+    <section class="timeline-wrap" id="ambassadors">
+      <h3>Campus ambassador experience</h3>
+      <p>I won <a href="/rooms/certificates#credential-mpm-robotics">Best Campus Ambassador at the MpM National Robotics Quiz Carnival 2024 ↗</a>.</p>
+      <div class="campus-list">{% for item in data.campus %}
+        <article>{{ poster(item) }}<h4>{{ item.title }}</h4><p>{{ item.data.description }}</p>
+        {% if item.slug == 'phitron-ewu' %}<a href="/rooms/certificates#credential-phitronista-25">View recognition ↗</a>{% endif %}</article>
+      {% endfor %}</div>
+    </section>
   </article>
 {% endif %}
 

@@ -89,11 +89,18 @@ def render_portfolio(room_id=None):
     lang = "en"
     data={k:get_items(k) for k in ["club","activity","project","publication","certificate","crest","gallery","skill","career","category","block"]}
     for kind, entries in resume.room_defaults().items():
-        if kind in ("activity", "certificate", "gallery"):
+        if kind in ("activity", "certificate", "gallery", "crest"):
             slugs = {item["slug"] for item in get_items(kind, published=False)}
             data[kind].extend(item for item in entries if item["slug"] not in slugs)
         elif not data.get(kind):
             data[kind] = entries
+    evidence = {item["slug"]: item["data"]["image_filename"]
+                for kind in ("certificate", "gallery")
+                for item in data[kind] if item["data"].get("image_filename")}
+    for kind in ("campus", "leadership", "crest"):
+        for item in data[kind]:
+            if item["slug"] in evidence:
+                item["data"].setdefault("image_filename", evidence[item["slug"]])
     data["club"] = [c for c in data["club"] if "ewu robotics" not in c["title"].lower()]
     clubs_by_id={str(club["id"]):club["title"] for club in data["club"]}
     for event in data["gallery"]:
