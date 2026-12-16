@@ -47,7 +47,7 @@ github = "https://github.com/saifur033"
 def room_defaults():
     """CV content for rooms without published Studio records."""
     def entry(title, slug, **fields):
-        return dict(title=title, id=slug, slug=slug, data=fields)
+        return {"title": title, "id": slug, "slug": slug, "data": fields}
 
     return {
         "skill": [entry(skill, skill) for skill in skills.rstrip(".").replace(" and ", ", ").split(", ")],
@@ -76,6 +76,22 @@ def room_defaults():
             entry("Skills Canvas", "events", type="Event operations", description=stories[6][4]),
         ],
         "certificate": [
+            entry("AI for HR & Admin Masterclass", "ai-hr-admin",
+                  issuer="Data Solution 360", issue_date="3 October 2026", category="Participation"),
+            entry("AI-Driven Professional: Skills for the Future of Work", "ai-future-work",
+                  issuer="Data Solution 360", issue_date="10 November 2026", category="Webinar participation"),
+            entry("AI & Data for Finance & Accounting Masterclass", "ai-finance",
+                  issuer="Data Solution 360", issue_date="3 October 2026", category="Participation"),
+            entry("10-Day Excel + Power BI Essentials Live Training", "excel-power-bi-essentials",
+                  issuer="Data Solution 360", issue_date="24 September 2026", category="Achievement"),
+            entry("Power BI for Business Intelligence Live Course – Batch 01", "power-bi-batch-01",
+                  issuer="Interactive Cares", category="Completion"),
+            entry("Campus Ambassador · Phitronista ’25", "phitronista-25",
+                  issuer="Phitron", category="Recognition · 2025"),
+            entry("ILC 1.0 | Know How Live Course", "ilc-know-how",
+                  issuer="International Leadership Competition", category="Completion"),
+            entry("ChatGPT for Daily Office Productivity", "chatgpt-office",
+                  issuer="Academy of Open Learning", issue_date="October 2024", category="Webinar participation"),
             entry("Excel Essentials for Workplace Productivity", "p2e-excel",
                   issuer="Passport to Earning Bangladesh", issue_date="17 August 2026", category="Completion"),
             entry("Primary Aspects of Data Analysis (Excel & Power BI Modules)", "ds360-analysis",
