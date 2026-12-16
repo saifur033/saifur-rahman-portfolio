@@ -276,7 +276,7 @@
             { key: 'about', label: 'ABOUT & CAREER', x: -8.85, accent: '#54d9e8' },
             { key: 'projects', label: 'PROJECTS & INNOVATION', x: -6.32, accent: '#a78bfa' },
             { key: 'publications', label: 'PUBLICATIONS', x: -3.79, accent: '#55cdb6' },
-            { key: 'outreach', label: 'CLUBS & OUTREACH', x: -1.26, accent: '#f2bd67' },
+            { key: 'outreach', label: 'OUTREACH', x: -1.26, accent: '#f2bd67' },
             { key: 'certificates', label: 'CERTIFICATES', x: 1.26, accent: '#67b7ff' },
             { key: 'trophies', label: 'TROPHY ROOM', x: 3.79, accent: '#f2a86b' },
             { key: 'gallery', label: 'EVENT GALLERY', x: 6.32, accent: '#df86d8' },

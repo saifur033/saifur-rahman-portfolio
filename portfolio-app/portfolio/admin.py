@@ -5,12 +5,16 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from .db import get_db
 from .utils import json_load, slugify, save_upload, safe_url, sanitize_profile
 admin_bp=Blueprint("admin",__name__,url_prefix="/studio")
-KINDS={"profile":"Profile","career":"Career & education","skill":"Skills","club":"Clubs","activity":"Activities","project":"Projects","publication":"Publications","category":"Project categories","certificate":"Certificates","crest":"Crests","gallery":"Gallery / albums","block":"Page builder blocks"}
+KINDS={"profile":"Profile","career":"Career & education","skill":"Skills","club":"Partner organizations","activity":"Meetings & collaborations","project":"Projects","publication":"Publications","category":"Project categories","certificate":"Certificates","crest":"Crests","gallery":"Gallery / albums","block":"Page builder blocks"}
 ATTEMPTS={}
 def admin_required(fn):
  @wraps(fn)
  def wrapped(*a,**kw):
-  if not session.get("admin_id"): return redirect(url_for("admin.login",next=request.path))
+  if not session.get("admin_id"):
+   if kind := kw.get("kind"):
+    if kind in ("certificate", "activity", "gallery"):
+     session["studio_kind"] = kind
+   return redirect(url_for("admin.index"))
   return fn(*a,**kw)
  return wrapped
 def row_item(row):
@@ -45,7 +49,9 @@ def login():
    email=request.form.get("email"," ").strip().lower(); password=request.form.get("password","")
    row=get_db().execute("SELECT * FROM admins WHERE email=?",(email,)).fetchone()
    if row and check_password_hash(row["password_hash"],password):
+    target=session.get("studio_kind")
     ATTEMPTS[ip]=[]; session.clear(); session["admin_id"]=row["id"]; session["admin_email"]=row["email"]; session.permanent=True
+    if target in ("certificate","activity","gallery"): return redirect(url_for("admin.edit_content",kind=target))
     return redirect(url_for("admin.dashboard"))
    flash("Email or password is incorrect.","error")
  return render_template("admin/login.html")
@@ -101,6 +107,28 @@ def _collect_content_form(item, kind, form, files):
  for field in ("website","github","demo","doi","paper_url","code_url","verification_url","video_url","external_url","linkedin","location_url"):
   if field in data: data[field]=safe_url(data[field])
  upload=files.get("image"); uploaded=None
+ if kind == "gallery":
+  images = [f for f in files.getlist("image") if f.filename]
+  if len(images) > 12:
+   flash("Choose up to 12 photos per upload.", "error")
+   return None
+  if not images and not data.get("image_filename"):
+   flash("Choose at least one event photo.", "error")
+   return None
+  saved = []
+  try:
+   for photo in images:
+    saved.append(save_upload(photo))
+  except ValueError as e:
+   for file in saved:
+    os.remove(os.path.join(current_app.config["MEDIA_DIR"],file["filename"]))
+   flash(str(e), "error")
+   return None
+  names = [file["filename"] for file in saved]
+  if not data.get("image_filename"):
+   data["image_filename"] = names.pop(0)
+  data["photos"] = item["data"].get("photos", []) + names
+  return title,slug,status,sort_order,data,saved
  if upload and upload.filename:
   try:
    uploaded=save_upload(upload,allow_pdf=(kind in ("certificate","publication")))
@@ -132,7 +160,7 @@ def edit_content(kind,item_id=None):
     else:
      cursor=db.execute("INSERT INTO content(kind,title,slug,data,status,sort_order) VALUES(?,?,?,?,?,?)",(kind,title,slug,json.dumps(data,ensure_ascii=False),status,sort_order))
      content_id=cursor.lastrowid
-    if uploaded:
+    for uploaded in (uploaded if isinstance(uploaded,list) else [uploaded] if uploaded else []):
      db.execute("INSERT INTO media(filename,original_name,mime,is_private,content_id) VALUES(?,?,?,0,?)",(uploaded["filename"],uploaded["original_name"],uploaded["mime"],content_id))
     db.commit(); flash("Saved successfully.","success"); return redirect(url_for("admin.list_content",kind=kind))
    except sqlite3.IntegrityError:
@@ -144,7 +172,7 @@ def edit_content(kind,item_id=None):
 def delete_content(kind,item_id):
  if kind not in KINDS or kind=="profile": abort(404)
  db=get_db(); row=db.execute("SELECT id FROM content WHERE id=? AND kind=?",(item_id,kind)).fetchone()
- if row: db.execute("DELETE FROM content WHERE id=?",(item_id,)); db.commit(); flash("Record deleted. Related crest records are preserved.","success")
+ if row: db.execute("UPDATE media SET is_private=1 WHERE content_id=?",(item_id,)); db.execute("DELETE FROM content WHERE id=?",(item_id,)); db.commit(); flash("Record deleted. Related crest records are preserved.","success")
  return redirect(url_for("admin.list_content",kind=kind))
 @admin_bp.route("/media-library")
 @admin_required

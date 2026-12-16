@@ -26,3 +26,7 @@ Open http://127.0.0.1:5000/ or set PORT before starting. Node is optional for th
 - About & Career includes a local keyword search in static/ask.js. Questions stay in the browser. No API key is needed.
 - On Linux use portfolio-app as the service root, install requirements.txt and start gunicorn with `gunicorn --bind 0.0.0.0:$PORT wsgi:app`. Use HTTPS, persistent PORTFOLIO_DATA_DIR and a private PORTFOLIO_SECRET_KEY. Set PORTFOLIO_ORIGIN to the verified site origin for canonical links and sitemap.xml.
 - Test /health, all eight doors, the guided tour, keyboard navigation and contact before publishing. Check the database and media for private content.
+
+## Studio uploads
+
+On localhost open /studio/setup once, create your own login and sign in. Use /studio/gallery/new for event albums (up to 12 photos, total request under 8 MB), /studio/certificate/new for certificates, and /studio/activity/new for work meetings and collaborations. Choose Published to display a record. Keep the database and media directory together when migrating. Only certificate metadata is included in Git. The owner must initialize Studio before exposing a server publicly.

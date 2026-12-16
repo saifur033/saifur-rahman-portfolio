@@ -90,10 +90,20 @@
     {% endfor %}
     <span hidden>No matching experience found.</span></div></details>
     <script defer src="/static/ask.js"></script>
-    <div class="timeline-wrap"><div class="section-heading"><div><p class="section-kicker">THE JOURNEY</p><h3>Career &amp; Education</h3></div><span>{{ data.career|length }} milestones</span></div>
+    <div class="timeline-wrap"><div class="section-heading"><div><p class="section-kicker">THE JOURNEY</p><h3>Professional experience</h3></div><span>{{ data.career|length }} milestones</span></div>
       <div class="career-timeline">
         {% for item in data.career %}
           <details class="career-milestone" {% if loop.first %}open{% endif %}>
+            <summary><span class="timeline-marker" aria-hidden="true"></span><span class="milestone-period">{{ item.data.get('period', '') }}</span><span class="milestone-title">{{ item.title }}</span><span class="milestone-org">{{ item.data.get('organization', '') }}</span><span class="milestone-type">{{ item.data.get('type', 'Milestone') }}</span></summary>
+            {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
+          </details>
+        {% else %}<p class="empty">No career or education entries have been published yet.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="timeline-wrap" id="leadership"><div class="section-heading"><div><p class="section-kicker">CAMPUS LEADERSHIP</p><h3>Club panel experience</h3></div><span>{{ data.leadership|length }} milestones</span></div>
+      <div class="career-timeline">
+        {% for item in data.leadership %}
+          <details class="career-milestone" open>
             <summary><span class="timeline-marker" aria-hidden="true"></span><span class="milestone-period">{{ item.data.get('period', '') }}</span><span class="milestone-title">{{ item.title }}</span><span class="milestone-org">{{ item.data.get('organization', '') }}</span><span class="milestone-type">{{ item.data.get('type', 'Milestone') }}</span></summary>
             {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
           </details>
@@ -157,16 +167,20 @@
 
 {% if room_id == 'outreach' %}
   <article class="room-panel section-outreach" id="outreach" aria-labelledby="outreachTitle" tabindex="-1">
-    <div class="panel-head"><span>04</span><h2 id="outreachTitle">Clubs &amp; Outreach</h2></div>
+    <div class="panel-head"><span>04</span><h2 id="outreachTitle">Partnerships &amp; Outreach</h2></div>
+    {% if session.get("admin_id") or (request.remote_addr in ("127.0.0.1", "::1") and request.host.split(":")[0] in ("127.0.0.1","localhost")) %}
+    <p class="studio-link"><a class="btn" href="/studio/activity/new">+ Add meeting or collaboration</a></p>
+    {% endif %}
     {% if data.club %}<div class="organization-strip" aria-label="Organizations">{% for item in data.club %}
       <a class="organization-mark" href="{{ url_for('public.club_detail', slug=item.slug) }}">
         {% if item.data.get('image_filename') and not item.data.image_filename.lower().endswith('.pdf') %}<img src="{{ url_for('public.media', filename=item.data.image_filename) }}" alt="" loading="lazy">{% else %}<span class="organization-monogram" aria-hidden="true">{{ item.title[:1] }}</span>{% endif %}
         <span><strong>{{ item.title }}</strong>{% if item.data.get('institution') %}<small>{{ item.data.institution }}</small>{% endif %}{% if item.data.get('relationship') %}<small>{{ item.data.relationship }}</small>{% endif %}</span><span aria-hidden="true">↗</span>
       </a>
-    {% endfor %}</div>{% else %}<p class="empty">No clubs have been published yet.</p>{% endif %}
-    <div class="section-heading outreach-heading"><div><p class="section-kicker">PARTICIPATION &amp; CONTRIBUTION</p><h3>Activities</h3></div></div>
+    {% endfor %}</div>{% endif %}
+    <div class="section-heading outreach-heading"><div><p class="section-kicker">WORKPLACE OUTREACH</p><h3>Meetings, collaborations &amp; events</h3></div></div>
     <div class="outreach-timeline">{% for item in data.activity %}
       <article id="{{ item.slug }}" class="outreach-entry"><div class="activity-date">{{ item.data.get('date', '') }}</div><div class="activity-marker" aria-hidden="true"></div><div class="activity-copy"><span class="activity-type">{{ item.data.get('type', 'Activity') }}</span><h3>{{ item.title }}</h3>
+        {% if item.data.get('organization') %}<p>{{ item.data.organization }}</p>{% endif %}
         {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
         {% if item.data.get('contribution') or item.data.get('outcome') %}<details class="activity-details"><summary>Contribution &amp; outcome</summary>{% if item.data.get('contribution') %}<p><strong>Contribution</strong> · {{ item.data.contribution }}</p>{% endif %}{% if item.data.get('outcome') %}<p><strong>Outcome</strong> · {{ item.data.outcome }}</p>{% endif %}</details>{% endif %}
       </div></article>
@@ -177,6 +191,9 @@
 {% if room_id == 'certificates' %}
   <article class="room-panel section-certificates" id="certificates" aria-labelledby="certificatesTitle" tabindex="-1">
     <div class="panel-head"><span>05</span><h2 id="certificatesTitle">Certificates</h2></div>
+    {% if session.get("admin_id") or (request.remote_addr in ("127.0.0.1", "::1") and request.host.split(":")[0] in ("127.0.0.1","localhost")) %}
+    <p class="studio-link"><a class="btn" href="/studio/certificate/new">+ Add certificate</a></p>
+    {% endif %}
     <label class="credential-search" for="certificateSearch"><span>Search credentials</span><input id="certificateSearch" type="search" placeholder="Title, issuer or category" autocomplete="off"></label>
     <div class="credential-grid">{% for item in data.certificate %}
       {% set image_name = item.data.get('image_filename', '') %}
@@ -208,11 +225,18 @@
 {% if room_id == 'gallery' %}
   <article class="room-panel section-gallery" id="gallery" aria-labelledby="galleryTitle" tabindex="-1">
     <div class="panel-head"><span>07</span><h2 id="galleryTitle">Event Gallery</h2></div>
+    {% if session.get("admin_id") or (request.remote_addr in ("127.0.0.1", "::1") and request.host.split(":")[0] in ("127.0.0.1","localhost")) %}
+    <p class="studio-link"><a class="btn" href="/studio/gallery/new">+ Add event photos</a></p>
+    {% endif %}
     <div class="filters gallery-filters" role="group" aria-label="Filter event gallery"><button class="filter active" data-filter="all" data-filter-target="event-grid" type="button" aria-pressed="true">All events</button>{% for category in data.gallery_categories %}<button class="filter" data-filter="{{ category|lower }}" data-filter-target="event-grid" type="button" aria-pressed="false">{{ category }}</button>{% endfor %}</div>
     <div class="event-grid" id="event-grid">{% for item in data.gallery %}
       {% set image_name = item.data.get('image_filename', '') %}
       <article class="event-card searchable" data-category="{{ item.data.get('gallery_category', 'Events').lower() }}">
-        {% if image_name and not image_name.lower().endswith('.pdf') %}<button class="event-image previewable" type="button" data-title="{{ item.title }}" data-description="{{ item.data.get('caption', '') }}" data-image="{{ url_for('public.media', filename=image_name) }}" aria-label="Open photo from {{ item.title }}"><img src="{{ url_for('public.media', filename=image_name) }}" alt="" loading="lazy"></button>{% else %}<div class="event-image event-image-placeholder" aria-hidden="true"><span>{{ item.data.get('gallery_category', 'EVENT') }}</span></div>{% endif %}
+        {% if image_name and not image_name.lower().endswith('.pdf') %}<button class="event-image previewable" type="button" data-title="{{ item.title }}" data-description="{{ item.data.get('caption', '') }}" data-image="{{ url_for('public.media', filename=image_name) }}" aria-label="Open photo from {{ item.title }}"><img src="{{ url_for('public.media', filename=image_name) }}" alt="{{ item.data.get('image_alt') or item.title }}" loading="lazy"></button>{% else %}<div class="event-image event-image-placeholder" aria-hidden="true"><span>{{ item.data.get('gallery_category', 'EVENT') }}</span></div>{% endif %}
+        {% if item.data.get("photos") %}<div class="album-strip">
+          {% for photo in item.data.photos %}
+          <button class="previewable" data-title="{{ item.title }}" data-image="{{ url_for('public.media', filename=photo) }}"><img loading="lazy" src="{{ url_for('public.media', filename=photo) }}" alt="{{ item.title }} · Photo {{ loop.index + 1 }}"></button>
+          {% endfor %}</div>{% endif %}
         <div class="event-caption"><span class="section-kicker">{{ item.data.get('gallery_category', 'EVENT') }}{% if item.data.get('date') %} · {{ item.data.date }}{% endif %}</span><h3>{{ item.title }}</h3>{% if item.data.get('caption') %}<p>{{ item.data.caption }}</p>{% endif %}{% if item.data.get('external_url') %}<a href="{{ item.data.external_url }}" target="_blank" rel="noopener noreferrer">Event details ↗</a>{% endif %}</div>
       </article>
     {% else %}<p class="empty">No event albums have been published yet.</p>{% endfor %}</div>
@@ -290,7 +314,7 @@
     <a href="{{ url_for('public.room', room_id='about', lang=lang) }}">About &amp; Career</a>
     <a href="{{ url_for('public.room', room_id='projects', lang=lang) }}">Projects &amp; Innovation</a>
     <a href="{{ url_for('public.room', room_id='publications', lang=lang) }}">Publications</a>
-    <a href="{{ url_for('public.room', room_id='outreach', lang=lang) }}">Clubs &amp; Outreach</a>
+    <a href="{{ url_for('public.room', room_id='outreach', lang=lang) }}">Partnerships &amp; Outreach</a>
     <a href="{{ url_for('public.room', room_id='certificates', lang=lang) }}">Certificates</a>
     <a href="{{ url_for('public.room', room_id='trophies', lang=lang) }}">Trophy Room</a>
     <a href="{{ url_for('public.room', room_id='gallery', lang=lang) }}">Event Gallery</a>

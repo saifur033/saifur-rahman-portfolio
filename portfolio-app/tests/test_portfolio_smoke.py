@@ -9,11 +9,11 @@ from pathlib import Path
 class PortfolioSmokeTest(unittest.TestCase):
     def test_public_views_and_contact(self):
         with tempfile.TemporaryDirectory() as directory:
-            os.environ['PORTFOLIO_DATA_DIR'] = directory
+
             from portfolio import create_app
             from portfolio.db import get_db
 
-            app = create_app({'TESTING': True})
+            app = create_app({'TESTING': True, 'DATABASE': Path(directory)/'test.db', 'MEDIA_DIR': Path(directory)})
             self.assertEqual(Path(app.config['DATABASE']).parent, Path(directory))
             client = app.test_client()
             with app.app_context():
@@ -70,3 +70,26 @@ class PortfolioSmokeTest(unittest.TestCase):
             self.assertEqual(client.post('/contact', data={}).status_code, 400)
             with app.app_context():
                 self.assertEqual(get_db().execute('SELECT COUNT(*) FROM messages').fetchone()[0], 1)
+
+    def test_event_photos(self):
+        from io import BytesIO
+        from PIL import Image
+        from portfolio import create_app
+        with tempfile.TemporaryDirectory() as folder:
+            app = create_app(dict(TESTING=True, DATABASE=Path(folder)/"test.db",
+                                  MEDIA_DIR=Path(folder), WTF_CSRF_ENABLED=False))
+            client = app.test_client()
+            self.assertIn(b"EWU Robotics Club", client.get("/rooms/about").data)
+            self.assertNotIn(b"EWU Robotics Club", client.get("/rooms/outreach").data)
+            self.assertIn(b"Excel Essentials", client.get("/rooms/certificates").data)
+            self.assertEqual(client.get("/studio/gallery/new", follow_redirects=True).request.path, "/studio/setup")
+            with client.session_transaction() as session:
+                session["admin_id"] = 1
+            self.assertIn(b"multiple", client.get("/studio/gallery/new").data)
+            img = BytesIO()
+            Image.new("RGB", (12,12)).save(img, format="PNG")
+            photos = [(BytesIO(img.getvalue()), name) for name in ("a.png", "b.png")]
+            result = client.post("/studio/gallery/new", data=dict(title="Example event", status="published", image=photos))
+            self.assertEqual(result.status_code, 302)
+            html = client.get("/rooms/gallery").get_data(as_text=True)
+            self.assertEqual(len(set(re.findall(r'data-image="(/media/[^"]+)"', html))), 2)

@@ -9,7 +9,7 @@ ROOMS = {
     "about": ("About & Career", "পরিচিতি ও ক্যারিয়ার"),
     "projects": ("Projects & Innovation", "প্রজেক্ট ও উদ্ভাবন"),
     "publications": ("Publications", "গবেষণা"),
-    "outreach": ("Clubs & Outreach", "ক্লাব ও আউটরিচ"),
+    "outreach": ("Partnerships & Outreach", "ক্লাব ও আউটরিচ"),
     "certificates": ("Certificates", "সার্টিফিকেট"),
     "trophies": ("Trophy Room", "অর্জন"),
     "gallery": ("Event Gallery", "ইভেন্ট গ্যালারি"),
@@ -89,12 +89,16 @@ def render_portfolio(room_id=None):
     lang = "en"
     data={k:get_items(k) for k in ["club","activity","project","publication","certificate","crest","gallery","skill","career","category","block"]}
     for kind, entries in resume.room_defaults().items():
-        if not data[kind]:
+        if kind in ("activity", "certificate"):
+            slugs = {item["slug"] for item in get_items(kind, published=False)}
+            data[kind].extend(item for item in entries if item["slug"] not in slugs)
+        elif not data.get(kind):
             data[kind] = entries
+    data["club"] = [c for c in data["club"] if "ewu robotics" not in c["title"].lower()]
     clubs_by_id={str(club["id"]):club["title"] for club in data["club"]}
     for event in data["gallery"]:
         club_id=str(event["data"].get("club_id",""))
-        event["data"]["gallery_category"]=clubs_by_id.get(club_id,"Events")
+        event["data"]["gallery_category"]=event["data"].get("category") or clubs_by_id.get(club_id,"Events")
     data["gallery_categories"]=list(dict.fromkeys(event["data"]["gallery_category"] for event in data["gallery"]))
     # Distinct clubs are counted from records, not joined activity rows.
     data["counts"]={"clubs":len(data["club"]),"meetings":sum(1 for x in data["activity"] if x["data"].get("type")=="Meeting"),"events":len(data["activity"]),"projects":len(data["project"]),"publications":len(data["publication"]),"certificates":len(data["certificate"]),"crests":len(data["crest"])}
@@ -102,9 +106,9 @@ def render_portfolio(room_id=None):
 @bp.route("/clubs/<slug>")
 def club_detail(slug):
     club=next((x for x in get_items("club") if x["slug"]==slug),None)
-    if not club and slug == "ewu-robotics":
-        club = resume.room_defaults()["club"][0]
-        return render_template("detail.html", item=club, related=resume.room_defaults()["activity"][:2], crests=[], heading="Club")
+    if slug in ("ewu-robotics", "ewu-robotics-club"):
+        from flask import redirect
+        return redirect("/rooms/about#leadership")
     if not club: abort(404)
     activities=[x for x in get_items("activity") if str(x["data"].get("club_id",""))==str(club["id"])]
     crests=[x for x in get_items("crest") if str(x["data"].get("club_id",""))==str(club["id"])]

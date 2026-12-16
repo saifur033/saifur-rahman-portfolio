@@ -3183,3 +3183,9 @@ button.trophy-art {
   .lobby-first .studio-wrap::after {display:none}
   .lobby-first .tour-status {max-width:95%}
 }
+
+.studio-link {margin:1rem 0}
+.album-strip {display:flex;gap:8px;padding:10px;flex-wrap:wrap}
+.album-strip button {border:0;padding:0;background:none;cursor:zoom-in}
+.album-strip img {width:74px;height:60px;object-fit:cover;border-radius:6px}
+#leadership {scroll-margin-top:150px}
