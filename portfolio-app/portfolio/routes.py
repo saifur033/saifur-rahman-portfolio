@@ -97,7 +97,7 @@ def render_portfolio(room_id=None):
     evidence = {item["slug"]: item["data"]["image_filename"]
                 for kind in ("certificate", "gallery")
                 for item in data[kind] if item["data"].get("image_filename")}
-    for kind in ("campus", "leadership", "crest"):
+    for kind in ("campus", "leadership", "crest", "activity"):
         for item in data[kind]:
             if item["slug"] in evidence:
                 item["data"].setdefault("image_filename", evidence[item["slug"]])

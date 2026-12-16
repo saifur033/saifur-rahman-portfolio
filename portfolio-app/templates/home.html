@@ -199,6 +199,12 @@
       <article id="{{ item.slug }}" class="outreach-entry"><div class="activity-date">{{ item.data.get('date', '') }}</div><div class="activity-marker" aria-hidden="true"></div><div class="activity-copy"><span class="activity-type">{{ item.data.get('type', 'Activity') }}</span><h3>{{ item.title }}</h3>
         {% if item.data.get('organization') %}<p>{{ item.data.organization }}</p>{% endif %}
         {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
+        {% if item.data.get('image_filename') %}
+          {% set src = url_for('public.media', filename=item.data.image_filename) %}
+          <button class="previewable outreach-photo" data-image="{{ src }}" data-title="{{ item.title }}" aria-label="Enlarge meeting image for {{ item.title }}">
+            <img loading="lazy" src="{{ src }}" alt="{{ item.title }} outreach highlight">
+          </button>
+        {% endif %}
         {% if item.data.get('contribution') or item.data.get('outcome') %}<details class="activity-details"><summary>Contribution &amp; outcome</summary>{% if item.data.get('contribution') %}<p><strong>Contribution</strong> · {{ item.data.contribution }}</p>{% endif %}{% if item.data.get('outcome') %}<p><strong>Outcome</strong> · {{ item.data.outcome }}</p>{% endif %}</details>{% endif %}
       </div></article>
     {% else %}<p class="empty">No outreach activities have been published yet.</p>{% endfor %}</div>

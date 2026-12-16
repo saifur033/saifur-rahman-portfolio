@@ -3214,3 +3214,7 @@ button.trophy-art {
 .trophy-piece {scroll-margin-top:145px}
 .event-card[data-category="recognition"] .event-image {height:auto;aspect-ratio:1}
 .event-card[data-category="recognition"] img {object-fit:contain}
+
+.outreach-photo{display:block;margin-top:1rem;max-width:100%;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in}
+.outreach-photo img{display:block;max-width:100%;max-height:240px}
+.outreach-photo:focus-visible{outline:3px solid currentColor;outline-offset:4px}
