@@ -44,6 +44,14 @@ impact = "I supported education and training outreach that drove 2,000+ learner 
 linkedin = "https://www.linkedin.com/in/saifurrahman019/"
 github = "https://github.com/saifur033"
 
+survey_title = "Citizen Perception Survey Training in Cumilla"
+survey_description = (
+    "I delivered training in Cumilla on behalf of Solvers for the Bangladesh Bureau of Statistics’ "
+    "Citizen Perception Survey (CPS). I used a projected mobile questionnaire to walk participants "
+    "through the survey questions and response options."
+)
+
+
 def room_defaults():
     """CV content for rooms without published Studio records."""
     def entry(title, slug, **fields):
@@ -52,7 +60,12 @@ def room_defaults():
     return {
         "skill": [entry(skill, skill) for skill in skills.rstrip(".").replace(" and ", ", ").split(", ")],
         "career": [entry(role, org, period=date, organization=org, description=body)
-                   for date, role, org, body in jobs],
+                   for date, role, org, body in jobs] + [
+            entry("Trainer · Citizen Perception Survey", "cps-trainer", period="February 2025",
+                  organization="Solvers", type="Project assignment", description=survey_description)],
+        "gallery": [entry(survey_title, "cps-cumilla", category="Training", date="February 2025",
+                          caption=survey_description,
+                          image_alt="Participants facing a projected mobile screen during the Cumilla training session.")],
         "project": [entry(title, key, summary=body, category="Machine learning",
                           github=f"{github}/{repo}", technologies=context.split(" · ")[1])
                     for _, key, context, title, body, repo, _ in stories if repo],
@@ -76,6 +89,9 @@ def room_defaults():
             entry("Skills Canvas", "events", type="Event operations", description=stories[6][4]),
         ],
         "certificate": [
+            entry("Citizen Perception Survey · Trainer Attestation", "cps-attestation",
+                  issuer="Bangladesh Bureau of Statistics · Cumilla", category="Trainer · February 2025",
+                  description="The district coordinator confirmed that I delivered the training on behalf of Solvers and commended the digital materials and teaching methods."),
             entry("AI for HR & Admin Masterclass", "ai-hr-admin",
                   issuer="Data Solution 360", issue_date="3 October 2026", category="Participation"),
             entry("AI-Driven Professional: Skills for the Future of Work", "ai-future-work",

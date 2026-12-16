@@ -93,9 +93,10 @@
     <div class="timeline-wrap"><div class="section-heading"><div><p class="section-kicker">THE JOURNEY</p><h3>Professional experience</h3></div><span>{{ data.career|length }} milestones</span></div>
       <div class="career-timeline">
         {% for item in data.career %}
-          <details class="career-milestone" {% if loop.first %}open{% endif %}>
+          <details class="career-milestone" {% if item.slug == 'cps-trainer' %}id="cps-trainer" open{% elif loop.first %}open{% endif %}>
             <summary><span class="timeline-marker" aria-hidden="true"></span><span class="milestone-period">{{ item.data.get('period', '') }}</span><span class="milestone-title">{{ item.title }}</span><span class="milestone-org">{{ item.data.get('organization', '') }}</span><span class="milestone-type">{{ item.data.get('type', 'Milestone') }}</span></summary>
             {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
+            {% if item.slug == 'cps-trainer' %}<p><a href="/rooms/gallery#album-cps-cumilla">View training session ↗</a> · <a href="/rooms/certificates#credential-cps-attestation">Trainer attestation ↗</a></p>{% endif %}
           </details>
         {% else %}<p class="empty">No career or education entries have been published yet.</p>{% endfor %}
       </div>
@@ -197,9 +198,9 @@
     <label class="credential-search" for="certificateSearch"><span>Search credentials</span><input id="certificateSearch" type="search" placeholder="Title, issuer or category" autocomplete="off"></label>
     <div class="credential-grid">{% for item in data.certificate %}
       {% set image_name = item.data.get('image_filename', '') %}
-      <article class="credential-card searchable-credential" data-search="{{ (item.title ~ ' ' ~ item.data.get('issuer', '') ~ ' ' ~ item.data.get('category', '') ~ ' ' ~ item.data.get('issue_date', ''))|lower }}">
+      <article id="credential-{{ item.slug }}" class="credential-card searchable-credential" data-search="{{ (item.title ~ ' ' ~ item.data.get('issuer', '') ~ ' ' ~ item.data.get('category', '') ~ ' ' ~ item.data.get('issue_date', ''))|lower }}">
         <div class="credential-preview">{% if image_name and not image_name.lower().endswith('.pdf') %}<button class="credential-image previewable" type="button" data-title="{{ item.title }}" data-description="{{ item.data.get('issuer', '') }} · {{ item.data.get('issue_date', '') }}" data-image="{{ url_for('public.media', filename=image_name) }}" aria-label="Preview certificate: {{ item.title }}"><img src="{{ url_for('public.media', filename=image_name) }}" alt="" loading="lazy"></button>{% else %}<span class="credential-emblem" aria-hidden="true">CERTIFICATE</span>{% endif %}</div>
-        <div class="credential-copy"><span class="section-kicker">{{ item.data.get('category', 'CREDENTIAL') }}</span><h3>{{ item.title }}</h3>{% if item.data.get('issuer') %}<p>{{ item.data.issuer }}</p>{% endif %}{% if item.data.get('issue_date') %}<small>Issued {{ item.data.issue_date }}</small>{% endif %}{% if item.data.get('expiry_date') %}<small>Expires {{ item.data.expiry_date }}</small>{% endif %}
+        <div class="credential-copy"><span class="section-kicker">{{ item.data.get('category', 'CREDENTIAL') }}</span><h3>{{ item.title }}</h3>{% if item.data.get('issuer') %}<p>{{ item.data.issuer }}</p>{% endif %}{% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}{% if item.data.get('issue_date') %}<small>Issued {{ item.data.issue_date }}</small>{% endif %}{% if item.data.get('expiry_date') %}<small>Expires {{ item.data.expiry_date }}</small>{% endif %}
           <div class="item-links">{% if image_name.lower().endswith('.pdf') %}<a href="{{ url_for('public.media', filename=image_name) }}" target="_blank" rel="noopener noreferrer">Open PDF ↗</a>{% endif %}{% if item.data.get('verification_url') %}<a href="{{ item.data.verification_url }}" target="_blank" rel="noopener noreferrer">Verify ↗</a>{% endif %}</div>
         </div>
       </article>
@@ -231,11 +232,11 @@
     <div class="filters gallery-filters" role="group" aria-label="Filter event gallery"><button class="filter active" data-filter="all" data-filter-target="event-grid" type="button" aria-pressed="true">All events</button>{% for category in data.gallery_categories %}<button class="filter" data-filter="{{ category|lower }}" data-filter-target="event-grid" type="button" aria-pressed="false">{{ category }}</button>{% endfor %}</div>
     <div class="event-grid" id="event-grid">{% for item in data.gallery %}
       {% set image_name = item.data.get('image_filename', '') %}
-      <article class="event-card searchable" data-category="{{ item.data.get('gallery_category', 'Events').lower() }}">
+      <article id="album-{{ item.slug }}" class="event-card searchable" data-category="{{ item.data.get('gallery_category', 'Events').lower() }}">
         {% if image_name and not image_name.lower().endswith('.pdf') %}<button class="event-image previewable" type="button" data-title="{{ item.title }}" data-description="{{ item.data.get('caption', '') }}" data-image="{{ url_for('public.media', filename=image_name) }}" aria-label="Open photo from {{ item.title }}"><img src="{{ url_for('public.media', filename=image_name) }}" alt="{{ item.data.get('image_alt') or item.title }}" loading="lazy"></button>{% else %}<div class="event-image event-image-placeholder" aria-hidden="true"><span>{{ item.data.get('gallery_category', 'EVENT') }}</span></div>{% endif %}
         {% if item.data.get("photos") %}<div class="album-strip">
           {% for photo in item.data.photos %}
-          <button class="previewable" data-title="{{ item.title }}" data-image="{{ url_for('public.media', filename=photo) }}"><img loading="lazy" src="{{ url_for('public.media', filename=photo) }}" alt="{{ item.title }} · Photo {{ loop.index + 1 }}"></button>
+          <button class="previewable" data-title="{{ item.title }}" data-image="{{ url_for('public.media', filename=photo) }}"><img loading="lazy" src="{{ url_for('public.media', filename=photo) }}" alt="{{ item.data.get('photo_alt', {}).get(photo, item.title ~ ' · Photo ' ~ (loop.index + 1)) }}"></button>
           {% endfor %}</div>{% endif %}
         <div class="event-caption"><span class="section-kicker">{{ item.data.get('gallery_category', 'EVENT') }}{% if item.data.get('date') %} · {{ item.data.date }}{% endif %}</span><h3>{{ item.title }}</h3>{% if item.data.get('caption') %}<p>{{ item.data.caption }}</p>{% endif %}{% if item.data.get('external_url') %}<a href="{{ item.data.external_url }}" target="_blank" rel="noopener noreferrer">Event details ↗</a>{% endif %}</div>
       </article>

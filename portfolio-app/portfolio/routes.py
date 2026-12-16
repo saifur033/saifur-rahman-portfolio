@@ -89,7 +89,7 @@ def render_portfolio(room_id=None):
     lang = "en"
     data={k:get_items(k) for k in ["club","activity","project","publication","certificate","crest","gallery","skill","career","category","block"]}
     for kind, entries in resume.room_defaults().items():
-        if kind in ("activity", "certificate"):
+        if kind in ("activity", "certificate", "gallery"):
             slugs = {item["slug"] for item in get_items(kind, published=False)}
             data[kind].extend(item for item in entries if item["slug"] not in slugs)
         elif not data.get(kind):

@@ -3189,3 +3189,14 @@ button.trophy-art {
 .album-strip button {border:0;padding:0;background:none;cursor:zoom-in}
 .album-strip img {width:74px;height:60px;object-fit:cover;border-radius:6px}
 #leadership {scroll-margin-top:150px}
+
+#cps-trainer, .event-card, .credential-card {scroll-margin-top:145px}
+#album-cps-cumilla {grid-column:1/-1}
+#album-cps-cumilla .event-image {height:auto;aspect-ratio: 4/3}
+#album-cps-cumilla .album-strip img {width:108px;height:124px}
+@media(min-width:850px){
+ #album-cps-cumilla {display:grid;grid-template-columns:55% 1fr;grid-template-rows:auto 1fr}
+ #album-cps-cumilla .event-image {grid-row:1/3;align-self:center}
+ #album-cps-cumilla .event-caption {grid-area:1/2;padding:28px}
+ #album-cps-cumilla .album-strip {grid-area:2/2;padding:0 28px 20px}
+}
