@@ -3222,14 +3222,14 @@ button.trophy-art {
 /* Keep the whole photograph visible, including portrait posters. */
 .event-card .event-image:not(.event-image-placeholder) {height:auto;aspect-ratio:auto}
 .event-card .event-image img,.event-card:hover .event-image img,.album-strip img {
-  display:block;width:100%;height:auto;max-height:30rem;object-fit:contain;transform:none
+  display:block;width:auto;max-width:100%;margin-inline:auto;height:auto;max-height:30rem;object-fit:contain;transform:none
 }
 .activity-copy .outreach-photo {
-  width:min(100%,26rem);background:#10233c;color:white;display:grid;justify-items:center
+  width:fit-content;max-width:100%;background:#10233c;color:white;display:grid;justify-items:center
 }
-.outreach-photo img {width:100%;max-height:28rem;object-fit:contain}
+.outreach-photo img {width:auto;max-width:100%;max-height:28rem;object-fit:contain}
 .outreach-photo span {padding:.65rem;font-weight:700}
 #previewDialog {width:min(94vw,56rem);max-height:92dvh;overflow:auto}
 #previewDialog h2 {padding-right:2rem}
 #previewOriginal:not([hidden]) {display:block;text-align:center;color:inherit;text-decoration:underline}
-#previewOriginal img {width:100%;max-height:62dvh;object-fit:contain;cursor:zoom-in}
+#previewOriginal img {width:auto;max-width:100%;max-height:62dvh;object-fit:contain;cursor:zoom-in}
