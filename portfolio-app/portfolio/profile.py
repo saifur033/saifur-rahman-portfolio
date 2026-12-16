@@ -43,3 +43,30 @@ summary = "I help teams screen candidates, coordinate interviews and run trainin
 impact = "I supported education and training outreach that drove 2,000+ learner enrollments."
 linkedin = "https://www.linkedin.com/in/saifurrahman019/"
 github = "https://github.com/saifur033"
+
+def room_defaults():
+    """CV content for rooms without published Studio records."""
+    def entry(title, slug, **fields):
+        return dict(title=title, id=slug, slug=slug, data=fields)
+
+    return {
+        "skill": [entry(skill, skill) for skill in skills.rstrip(".").replace(" and ", ", ").split(", ")],
+        "career": [entry(role, org, period=date, organization=org, description=body)
+                   for date, role, org, body in jobs],
+        "project": [entry(title, key, summary=body, category="Machine learning",
+                          github=f"{github}/{repo}", technologies=context.split(" · ")[1])
+                    for _, key, context, title, body, repo, _ in stories if repo],
+        "publication": [entry("TumorXAI", "research", type="ICIDA · arXiv", year="2025",
+                              abstract=stories[4][4])],
+        "club": [entry("EWU Robotics Club", "ewu-robotics", institution="East West University")],
+        "activity": [
+            entry("General Secretary", "secretary", date="Jan – Sep 2026",
+                  description="I led club operations, administrative planning and executive coordination."),
+            entry("PR & Operations Coordinator", "coordinator", date="Jan 2025 – Jan 2026",
+                  description="I coordinated sponsor communication, event logistics and documentation."),
+            entry("University outreach", "universities", description=stories[5][4]),
+            entry("Skills Canvas", "events", description=stories[6][4]),
+        ],
+        "crest": [entry("Best Ambassador", "ambassador", organization="TCL Global Bangladesh"),
+                  entry("Team of the Month · 3 consecutive months", "team", organization="Skills Canvas")],
+    }

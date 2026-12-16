@@ -371,7 +371,7 @@
             sign.rotation.y = 0;
             const signOverlay = document.createElement('div');
             signOverlay.className = 'room-sign-overlay';
-            signOverlay.textContent = d.label;
+            signOverlay.textContent = String(signOverlays.length + 1).padStart(2, '0');
             signOverlay.style.setProperty('--sign-accent', d.accent);
             signageLayer.appendChild(signOverlay);
             signOverlays.push({

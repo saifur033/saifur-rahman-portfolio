@@ -8,6 +8,7 @@
   <meta property="og:title" content="{{ profile.get('name') or 'Portfolio' }}">
   <meta property="og:description" content="{{ profile.get('tagline') or 'Professional portfolio and work.' }}">
   <meta name="twitter:card" content="summary">
+  {% if origin %}<link rel="canonical" href="{{ origin }}{{ request.path }}">{% endif %}
   <title>{% block title %}{{ profile.get('name') or 'Portfolio' }} · Portfolio{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +21,7 @@
 <body class="{{ profile.get('theme', '') or 'dark' }}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('public.home') }}" aria-label="Portfolio home">SR<span>.</span></a>
+    <a class="brand" href="{{ url_for('public.home') }}" aria-label="Portfolio home">Saifur Rahman<span>.</span></a>
     <nav aria-label="Main navigation">
       <a href="{{ url_for('public.room', room_id='about', lang=current_lang) }}">About</a>
       <a href="{{ url_for('public.room', room_id='projects', lang=current_lang) }}">Projects</a>
@@ -30,7 +31,6 @@
       <a href="{{ url_for('public.room', room_id='contact', lang=current_lang) }}">Contact</a>
     </nav>
     <div class="top-actions">
-      <a class="lang" href="{{ request.path }}?lang={{ 'en' if current_lang == 'bn' else 'bn' }}">{{ 'English' if current_lang == 'bn' else 'বাংলা' }}</a>
       <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle light and dark mode">◐</button>
     </div>
   </header>

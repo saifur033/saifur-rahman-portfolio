@@ -34,7 +34,7 @@
         <button class="route-btn active" data-route="research" type="button" aria-pressed="true">♧ AI Project Lab</button>
       </div>
     </div>
-    <p class="speech" id="guideSpeech" aria-live="polite">{{ profile.get('welcome_text') or 'Can a model look accurate and still miss most departures? Start in the AI Project Lab to see what I checked.' }}</p>
+    <p class="speech" id="guideSpeech" aria-live="polite">{{ profile.get('welcome_text') or 'Choose a door in the office or use the room links below.' }}</p>
     </div>
     <nav class="room-nav" aria-label="Portfolio rooms">
       {% for key, labels in portfolio_rooms.items() %}
@@ -44,39 +44,31 @@
     <a id="skipTour" class="lobby-skip" hidden>{{ 'গাইড বাদ দিয়ে রুম খুলুন' if lang == 'bn' else 'Skip animation and open room' }} ↗</a>
   </div>
   <div class="hero-copy">
-    <p class="eyebrow">AI PROJECT LAB · SAIFUR RAHMAN</p>
+    <p class="eyebrow">DATA SOLUTION 360 LTD. · DHAKA</p>
     <h1 id="heroTitle">{{ profile.get('name') or 'Saifur Rahman' }}</h1>
     {% if profile.get('role') %}<h2>{{ profile.role }}</h2>{% endif %}
-    {% if profile.get('degree') %}<p class="subline">{{ profile.degree }}{% if profile.get('university') %} · {{ profile.university }}{% endif %}</p>{% endif %}
-    {% if profile.get('tagline') %}<p class="tagline">{{ profile.tagline }}</p>{% endif %}
-    {% if profile.get('about') %}<p class="hero-about">{{ profile.about }}</p>{% endif %}
+    <p class="tagline">{{ cv.summary }}</p>
     <div class="hero-actions">
       <button class="btn" id="quickView" type="button" aria-controls="quickPanel" aria-expanded="false">Quick view</button>
       {% if profile.get('cv_filename') %}<a class="btn" href="{{ url_for('public.cv') }}">↓ Download CV</a>{% endif %}
-      <a class="btn" href="#sr-recruiter">Recruiter overview ↓</a>
-      <a class="btn" href="#contact">✉ Contact</a>
+      <a class="btn" href="/rooms/about">Experience &amp; skills ↗</a>
+      <a class="btn" href="/rooms/contact">✉ Contact</a>
     </div>
   </div>
-</section>
-
-{% include 'v2_recruiter.html' %}
-<section class="metrics" aria-label="Published portfolio totals">
-  {% for key, label in [('clubs','Clubs engaged'),('meetings','Meetings'),('events','Activities'),('projects','Projects'),('publications','Publications'),('certificates','Certificates'),('crests','Crests')] %}
-    <div><strong>{{ data.counts[key] }}</strong><span>{{ label }}</span></div>
-  {% endfor %}
 </section>
 
 {% else %}
 <header class="room-arrival">
   <a class="btn" href="{{ url_for('public.home', lang=lang) }}">← {{ '3D লবিতে ফিরুন' if lang == 'bn' else 'Back to 3D lobby' }}</a>
-  <p class="eyebrow">AI PROJECT LAB / {{ portfolio_rooms[room_id][0] | upper }}</p>
+  <p class="eyebrow">SAIFUR RAHMAN / {{ portfolio_rooms[room_id][0] | upper }}</p>
   <h1>{{ portfolio_rooms[room_id][1 if lang == 'bn' else 0] }}</h1>
 </header>
 {% endif %}
+{% if room_id %}
 <section class="content-grid{% if room_id %} room-page-grid{% endif %}" aria-label="Portfolio">
-{% if not room_id or room_id == 'about' %}
+{% if room_id == 'about' %}
   <article class="room-panel section-about" id="about" aria-labelledby="aboutTitle" tabindex="-1">
-    <div class="panel-head"><span>01</span><h2 id="aboutTitle">About &amp; Career</h2><a href="#contact">Contact ↗</a></div>
+    <div class="panel-head"><span>01</span><h2 id="aboutTitle">About &amp; Career</h2><a href="/rooms/contact">Contact ↗</a></div>
     <div class="about-feature">
       {% if profile.get('photo_filename') %}<img class="profile-photo" src="{{ url_for('public.media', filename=profile.photo_filename) }}" alt="Profile portrait">
       {% else %}<div class="avatar-placeholder" aria-hidden="true">{{ (profile.get('name') or 'SR')[:2] }}</div>{% endif %}
@@ -89,6 +81,15 @@
       </div>
       <div class="skills-block"><h3 class="subheading">Skills</h3><div class="chips">{% for item in data.skill %}<span>{{ item.title }}{% if item.data.get('level') %}<small>{{ item.data.level }}</small>{% endif %}</span>{% else %}<p class="empty">No skills have been published yet.</p>{% endfor %}</div></div>
     </div>
+    <p id="hiring">{{ cv.stories[0][4] }}</p><p id="records">{{ cv.stories[1][4] }}</p>
+    <details><summary>Ask about my experience</summary>
+    <label>Search my work <input type="search" id="question" placeholder="Try Python or recruitment"></label>
+    <div id="answers" aria-live="polite">
+    {% for topic,key,context,title,body,repo,terms in cv.stories %}
+      <p data-terms="{{ terms }} {{ topic }}"><a href="/rooms/{{ 'publications' if key=='research' else 'projects' if repo else 'outreach' if topic=='Communication' else 'about' }}#{{ key }}">{{ title }} ↗</a> · {{ body }}</p>
+    {% endfor %}
+    <span hidden>No matching experience found.</span></div></details>
+    <script defer src="/static/ask.js"></script>
     <div class="timeline-wrap"><div class="section-heading"><div><p class="section-kicker">THE JOURNEY</p><h3>Career &amp; Education</h3></div><span>{{ data.career|length }} milestones</span></div>
       <div class="career-timeline">
         {% for item in data.career %}
@@ -102,7 +103,7 @@
   </article>
 {% endif %}
 
-{% if not room_id or room_id == 'projects' %}
+{% if room_id == 'projects' %}
   <article class="room-panel section-projects" id="projects" aria-labelledby="projectsTitle" tabindex="-1">
     <div class="panel-head"><span>02</span><h2 id="projectsTitle">Projects &amp; Innovation</h2><a href="#projects-list">Browse ↓</a></div>
     <div class="section-intro"><p class="section-kicker">SELECTED WORK</p><p>Explore published projects, methods and outcomes.</p></div>
@@ -114,7 +115,7 @@
     <label for="sr-project-search">Search published projects</label><input id="sr-project-search" type="search" placeholder="Search skills, projects..."/><p id="sr-search-count" aria-live="polite"></p>
     <div id="projects-list" class="project-showcase">
       {% for item in data.project %}
-        <article class="project-card searchable" data-category="{{ item.data.get('category', '').strip().lower() }}">
+        <article id="{{ item.slug }}" class="project-card searchable" data-category="{{ item.data.get('category', '').strip().lower() }}">
           {% if item.data.get('image_filename') and not item.data.image_filename.lower().endswith('.pdf') %}<img class="project-cover" src="{{ url_for('public.media', filename=item.data.image_filename) }}" alt="" loading="lazy">{% else %}<div class="project-cover project-cover-placeholder" aria-hidden="true"><span>SR</span></div>{% endif %}
           <div class="project-content">
             <div class="project-meta">{% if item.data.get('featured') in [true, 1, 'true', 'True', '1', 'yes', 'Yes'] %}<span class="featured-label">Featured</span>{% endif %}{% if item.data.get('category') %}<span>{{ item.data.category }}</span>{% endif %}</div>
@@ -138,12 +139,12 @@
   </article>
 {% endif %}
 
-{% if not room_id or room_id == 'publications' %}
+{% if room_id == 'publications' %}
   <article class="room-panel section-publications" id="publications" aria-labelledby="publicationsTitle" tabindex="-1">
     <div class="panel-head"><span>03</span><h2 id="publicationsTitle">Publications</h2></div>
     <div class="section-intro"><p class="section-kicker">RESEARCH LIBRARY</p><p>Published work and research in progress.</p></div>
     <div class="publication-list">{% for item in data.publication %}
-      <article class="publication-entry"><div class="publication-index">{{ '%02d'|format(loop.index) }}</div><div class="publication-content">
+      <article id="{{ item.slug }}" class="publication-entry"><div class="publication-index">{{ '%02d'|format(loop.index) }}</div><div class="publication-content">
         <div class="publication-meta">{% if item.data.get('publication_status') %}<span class="status-tag">{{ item.data.publication_status }}</span>{% endif %}{% if item.data.get('type') %}<span>{{ item.data.type }}</span>{% endif %}{% if item.data.get('year') %}<span>{{ item.data.year }}</span>{% endif %}</div>
         <h3>{{ item.title }}</h3>{% if item.data.get('authors') %}<p class="publication-authors">{{ item.data.authors }}</p>{% endif %}
         {% if item.data.get('venue') or item.data.get('topic') %}<p class="muted">{% if item.data.get('venue') %}{{ item.data.venue }}{% endif %}{% if item.data.get('venue') and item.data.get('topic') %} · {% endif %}{{ item.data.get('topic', '') }}</p>{% endif %}
@@ -154,7 +155,7 @@
   </article>
 {% endif %}
 
-{% if not room_id or room_id == 'outreach' %}
+{% if room_id == 'outreach' %}
   <article class="room-panel section-outreach" id="outreach" aria-labelledby="outreachTitle" tabindex="-1">
     <div class="panel-head"><span>04</span><h2 id="outreachTitle">Clubs &amp; Outreach</h2></div>
     {% if data.club %}<div class="organization-strip" aria-label="Organizations">{% for item in data.club %}
@@ -165,7 +166,7 @@
     {% endfor %}</div>{% else %}<p class="empty">No clubs have been published yet.</p>{% endif %}
     <div class="section-heading outreach-heading"><div><p class="section-kicker">PARTICIPATION &amp; CONTRIBUTION</p><h3>Activities</h3></div></div>
     <div class="outreach-timeline">{% for item in data.activity %}
-      <article class="outreach-entry"><div class="activity-date">{{ item.data.get('date', '') }}</div><div class="activity-marker" aria-hidden="true"></div><div class="activity-copy"><span class="activity-type">{{ item.data.get('type', 'Activity') }}</span><h3>{{ item.title }}</h3>
+      <article id="{{ item.slug }}" class="outreach-entry"><div class="activity-date">{{ item.data.get('date', '') }}</div><div class="activity-marker" aria-hidden="true"></div><div class="activity-copy"><span class="activity-type">{{ item.data.get('type', 'Activity') }}</span><h3>{{ item.title }}</h3>
         {% if item.data.get('description') %}<p>{{ item.data.description }}</p>{% endif %}
         {% if item.data.get('contribution') or item.data.get('outcome') %}<details class="activity-details"><summary>Contribution &amp; outcome</summary>{% if item.data.get('contribution') %}<p><strong>Contribution</strong> · {{ item.data.contribution }}</p>{% endif %}{% if item.data.get('outcome') %}<p><strong>Outcome</strong> · {{ item.data.outcome }}</p>{% endif %}</details>{% endif %}
       </div></article>
@@ -173,7 +174,7 @@
   </article>
 {% endif %}
 
-{% if not room_id or room_id == 'certificates' %}
+{% if room_id == 'certificates' %}
   <article class="room-panel section-certificates" id="certificates" aria-labelledby="certificatesTitle" tabindex="-1">
     <div class="panel-head"><span>05</span><h2 id="certificatesTitle">Certificates</h2></div>
     <label class="credential-search" for="certificateSearch"><span>Search credentials</span><input id="certificateSearch" type="search" placeholder="Title, issuer or category" autocomplete="off"></label>
@@ -189,7 +190,7 @@
   </article>
 {% endif %}
 
-{% if not room_id or room_id == 'trophies' %}
+{% if room_id == 'trophies' %}
   <article class="room-panel section-trophies" id="trophies" aria-labelledby="trophiesTitle" tabindex="-1">
     <div class="panel-head"><span>06</span><h2 id="trophiesTitle">Trophy Room</h2></div>
     <div class="trophy-display">{% for item in data.crest %}
@@ -204,7 +205,7 @@
   </article>
 {% endif %}
 
-{% if not room_id or room_id == 'gallery' %}
+{% if room_id == 'gallery' %}
   <article class="room-panel section-gallery" id="gallery" aria-labelledby="galleryTitle" tabindex="-1">
     <div class="panel-head"><span>07</span><h2 id="galleryTitle">Event Gallery</h2></div>
     <div class="filters gallery-filters" role="group" aria-label="Filter event gallery"><button class="filter active" data-filter="all" data-filter-target="event-grid" type="button" aria-pressed="true">All events</button>{% for category in data.gallery_categories %}<button class="filter" data-filter="{{ category|lower }}" data-filter-target="event-grid" type="button" aria-pressed="false">{{ category }}</button>{% endfor %}</div>
@@ -219,7 +220,7 @@
 {% endif %}
 
   {% if profile.get('location_label') or profile.get('location_address') %}
-{% if not room_id or room_id == 'location' %}
+{% if room_id == 'location' %}
   <article class="room-panel section-map" id="location" aria-labelledby="locationTitle" tabindex="-1">
     <div class="panel-head"><span>◎</span><h2 id="locationTitle">Location</h2></div>
     <div class="contact-layout location-layout">
@@ -237,13 +238,13 @@
 {% endif %}
   {% endif %}
 
-{% if not room_id or room_id == 'contact' %}
+{% if room_id == 'contact' %}
   <article class="room-panel contact-panel section-contact" id="contact" aria-labelledby="contactTitle" tabindex="-1">
     <div class="panel-head"><span>08</span><h2 id="contactTitle">Contact</h2></div>
     <div class="contact-layout"><div class="contact-intro"><p class="section-kicker">START A CONVERSATION</p><h3>Have a project or opportunity in mind?</h3><p>Use a published contact channel or prepare a message below.</p>
       <div class="contact-links">{% if profile.get('email') %}<a href="mailto:{{ profile.email }}">✉ {{ profile.email }}</a>{% endif %}{% if profile.get('phone') %}<a href="tel:{{ profile.phone }}">☎ {{ profile.phone }}</a>{% endif %}{% for key, label in [('website', 'Website'), ('linkedin', 'LinkedIn'), ('github', 'GitHub')] %}{% if profile.get(key) %}<a href="{{ profile[key] }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a>{% endif %}{% endfor %}</div>
     </div>
-    {% if profile.get('email') %}<form class="contact-form" id="contactForm" action="{{ url_for('public.contact') }}" method="post">
+    <form class="contact-form" id="contactForm" action="{{ url_for('public.contact') }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="ts" id="contactTs" value="0">
       <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website_hp" tabindex="-1" autocomplete="off"></label>
@@ -252,13 +253,14 @@
       <label for="contactMessage">Message<textarea id="contactMessage" name="message" rows="4" required maxlength="3000"></textarea></label>
       <button class="btn primary" type="submit">Send message</button>
       <p class="form-feedback" id="contactFeedback" role="status" aria-live="polite">Your message is sent directly to the site owner and is not shared with anyone else.</p>
-    </form>{% else %}<p class="empty contact-unavailable">A public email address has not been provided, so the message form is unavailable. Contact links appear here when published.</p>{% endif %}
+    </form>
     </div>
   </article>
 {% endif %}
 </section>
 
-{% if not room_id and data.block %}
+{% endif %}
+{% if room_id == 'about' and data.block %}
 <section class="content-grid" aria-label="Additional portfolio information">
   {% for item in data.block %}
     <article class="room-panel" id="custom-block-{{ item.slug }}">

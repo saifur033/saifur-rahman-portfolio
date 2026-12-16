@@ -26,21 +26,17 @@ class PortfolioSmokeTest(unittest.TestCase):
             page = client.get('/')
             self.assertEqual(page.status_code, 200)
             html = page.get_data(as_text=True)
-            for anchor in ("work", "experience", "about", "ask", "contact"):
-                self.assertIn(f'id="{anchor}"', html)
-            self.assertIn("100+ CVs", html)
-            self.assertIn("linkedin.com/in/saifurrahman019/", html)
+            self.assertNotIn('id="hr-insight"', html)
+            self.assertNotIn('id="about"', html)
+            self.assertIn(b"100+ CVs", client.get('/rooms/about').data)
+            self.assertIn(b"linkedin.com/in/saifurrahman019", client.get('/rooms/contact').data)
             self.assertNotIn("mailto:", html)
             from unittest.mock import patch
             with patch.dict(os.environ, PORTFOLIO_ORIGIN="https://example.test"):
                 self.assertIn(b'https://example.test/', client.get('/sitemap.xml').data)
                 self.assertIn(b'rel="canonical"', client.get('/').data)
 
-            # Exercise the original lobby renderer independently of the new home.
-            from portfolio.routes import render_portfolio
-            with app.test_request_context('/'):
-                html = render_portfolio()
-            for element in ('sr-recruiter', 'hr-insight', 'quickPanel', 'studio3d'):
+            for element in ('quickPanel', 'studio3d'):
                 self.assertIn(f'id="{element}"', html)
             self.assertIn('<html lang="en">', client.get('/?lang=bn').get_data(as_text=True))
             self.assertLess(html.index('id="studio3d"'), html.index('id="heroTitle"'))
@@ -59,9 +55,6 @@ class PortfolioSmokeTest(unittest.TestCase):
                 if room_id == 'projects':
                     self.assertIn('id="hr-insight"', room_html)
                     self.assertNotIn('id="trophies"', room_html)
-            localized = client.get('/rooms/projects?lang=bn').get_data(as_text=True)
-            self.assertIn('<html lang="bn">', localized)
-            self.assertIn('3D লবিতে ফিরুন', localized)
             self.assertEqual(client.get('/rooms/not-a-room').status_code, 404)
             dashboard = client.get('/static/hr_insight/dashboard.png')
             self.assertEqual(dashboard.mimetype, 'image/png')

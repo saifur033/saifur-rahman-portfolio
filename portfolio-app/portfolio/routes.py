@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, abort, send_from_directory, current_app
 import re, time
 from .db import get_db
+from . import profile as resume
 from .utils import json_load, public_media_path, sanitize_profile
 bp=Blueprint("public",__name__)
 KINDS=["club","activity","project","publication","certificate","crest","gallery","skill","career","category","block"]
@@ -49,16 +50,19 @@ def get_items(kind, published=True):
 def profile_data():
     row=get_db().execute("SELECT data FROM profile WHERE id=1").fetchone()
     data=json_load(row[0] if row else "{}")
-    return sanitize_profile(data)
+    public = sanitize_profile(data)
+    for field in ("email", "phone", "location_address", "cv_filename"):
+        public.pop(field, None)
+    defaults = dict(name="Saifur Rahman", role=resume.jobs[0][1], company=resume.jobs[0][2],
+                    tagline=resume.summary, about=resume.impact, degree=resume.education,
+                    linkedin=resume.linkedin, github=resume.github)
+    return {**defaults, **{k: v for k, v in public.items() if v}}
 @bp.app_context_processor
 def inject_globals():
-    return {"profile":profile_data(),"get_items":get_items,"current_lang":"bn" if request.args.get("lang") == "bn" else "en","portfolio_rooms":ROOMS}
+    return {"profile":profile_data(),"get_items":get_items,"current_lang":"en","portfolio_rooms":ROOMS}
 @bp.route("/")
 def home():
-    import os
-    from . import profile
-    return render_template("recruiter.html", p=profile,
-                           origin=os.getenv("PORTFOLIO_ORIGIN", "").rstrip("/"))
+    return render_portfolio()
 
 
 @bp.route("/sitemap.xml")
@@ -69,8 +73,9 @@ def sitemap():
     origin = os.getenv("PORTFOLIO_ORIGIN", "").rstrip("/")
     if not origin:
         abort(404)
+    rooms = "".join(f"<url><loc>{escape(origin)}/rooms/{key}</loc></url>" for key in ROOMS)
     return Response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                    f'<url><loc>{escape(origin)}/</loc></url></urlset>',
+                    f'<url><loc>{escape(origin)}/</loc></url>{rooms}</urlset>',
                     mimetype="application/xml")
 
 @bp.route("/rooms/<room_id>")
@@ -80,8 +85,12 @@ def room(room_id):
     return render_portfolio(room_id)
 
 def render_portfolio(room_id=None):
-    lang = "bn" if request.args.get("lang") == "bn" else "en"
+    import os
+    lang = "en"
     data={k:get_items(k) for k in ["club","activity","project","publication","certificate","crest","gallery","skill","career","category","block"]}
+    for kind, entries in resume.room_defaults().items():
+        if not data[kind]:
+            data[kind] = entries
     clubs_by_id={str(club["id"]):club["title"] for club in data["club"]}
     for event in data["gallery"]:
         club_id=str(event["data"].get("club_id",""))
@@ -89,10 +98,13 @@ def render_portfolio(room_id=None):
     data["gallery_categories"]=list(dict.fromkeys(event["data"]["gallery_category"] for event in data["gallery"]))
     # Distinct clubs are counted from records, not joined activity rows.
     data["counts"]={"clubs":len(data["club"]),"meetings":sum(1 for x in data["activity"] if x["data"].get("type")=="Meeting"),"events":len(data["activity"]),"projects":len(data["project"]),"publications":len(data["publication"]),"certificates":len(data["certificate"]),"crests":len(data["crest"])}
-    return render_template("home.html", data=data, lang=lang, room_id=room_id)
+    return render_template("home.html", data=data, lang=lang, room_id=room_id, cv=resume, origin=os.getenv("PORTFOLIO_ORIGIN", "").rstrip("/"))
 @bp.route("/clubs/<slug>")
 def club_detail(slug):
     club=next((x for x in get_items("club") if x["slug"]==slug),None)
+    if not club and slug == "ewu-robotics":
+        club = resume.room_defaults()["club"][0]
+        return render_template("detail.html", item=club, related=resume.room_defaults()["activity"][:2], crests=[], heading="Club")
     if not club: abort(404)
     activities=[x for x in get_items("activity") if str(x["data"].get("club_id",""))==str(club["id"])]
     crests=[x for x in get_items("crest") if str(x["data"].get("club_id",""))==str(club["id"])]

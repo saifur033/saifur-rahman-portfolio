@@ -3167,3 +3167,19 @@ button.trophy-art {
 /* The decorative backdrop must not intercept lobby actions. */
 .studio-wrap::before { pointer-events: none; }
 .lobby-actions { position: relative; z-index: 3; }
+
+/* Keep the owner's name visible above the office on narrow screens. */
+.topbar .brand {white-space: nowrap; font-size: clamp(20px, 2vw, 30px)}
+.lobby-first .studio-wrap::after {content: "PORTFOLIO  /  INTERACTIVE 3D"}
+#answers p {margin-block: 1rem}
+#answers a {text-decoration: underline}
+@media (max-width:650px) {
+  header.topbar nav {display:grid!important; grid-template-columns:repeat(3,1fr); gap:5px; text-align:center}
+  .topbar {height:auto; padding-block:8px; row-gap:7px}
+  .lobby-first .room-nav {counter-reset:door}
+  .lobby-first .room-nav a {counter-increment:door; display:flex; justify-content:center; gap:6px}
+  .lobby-first .room-nav a::before {content:counter(door,decimal-leading-zero); font-weight:800}
+  .room-sign-overlay {font-size:12px; padding:4px 0}
+  .lobby-first .studio-wrap::after {display:none}
+  .lobby-first .tour-status {max-width:95%}
+}
