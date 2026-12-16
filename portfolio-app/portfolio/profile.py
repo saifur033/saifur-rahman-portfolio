@@ -82,8 +82,6 @@ def room_defaults():
                   issuer="Data Solution 360", issue_date="10 November 2026", category="Webinar participation"),
             entry("AI & Data for Finance & Accounting Masterclass", "ai-finance",
                   issuer="Data Solution 360", issue_date="3 October 2026", category="Participation"),
-            entry("10-Day Excel + Power BI Essentials Live Training", "excel-power-bi-essentials",
-                  issuer="Data Solution 360", issue_date="24 September 2026", category="Achievement"),
             entry("Power BI for Business Intelligence Live Course – Batch 01", "power-bi-batch-01",
                   issuer="Interactive Cares", category="Completion"),
             entry("Campus Ambassador · Phitronista ’25", "phitronista-25",
