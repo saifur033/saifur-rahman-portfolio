@@ -87,7 +87,7 @@ def room_defaults():
     project("inventory", "Smartphone restocking agent", "AI", "CSE 366 lab",
             "Python, Pandas", "CSE366-AI-Lab-Project/blob/main/smartphone_inventory_agent.ipynb",
             "When should a store buy more phones? This rule-based agent uses price discounts and stock thresholds to decide how many units to order.",
-            "Notebook code · Order decisions based on price and stock")
+            "Notebook run · Orders of 10 phones on day 3 and 15 on day 4")
     project("income", "Working hours and income", "Data analysis", "CSE 303 lab",
             "Python, Matplotlib", "CSE-303/blob/main/adult_income.ipynb",
             "This analysis compares age and weekly working hours across income groups. Separate charts show how education levels and employment types vary in the dataset.",
@@ -99,31 +99,31 @@ def room_defaults():
     project("moon", "Moon and Star thread simulation", "Systems", "Simulation",
             "C, POSIX threads", "moon-star-simulation",
             "Moon and Star run on separate threads. Semaphores coordinate their turns with a third thread, while a mutex protects the shared simulation state.",
-            "Source code · The whisper thread and synchronization logic")
+            "Thread diagram · How the whisperer checks both states")
     project("search", "Multi-agent search with alpha-beta pruning", "AI", "Berkeley AI exercise",
             "Python, Minimax", "Alpha-Beta-Pruning/blob/main/multiAgents.py",
             "The search agent evaluates moves against several opponents. Alpha-beta bounds let it skip branches that cannot improve the decision. The exercise uses the Berkeley Pacman framework.",
-            "Source code · Recursive search and stopping conditions")
+            "Sample run · Move C selected after evaluating 7 of 9 outcomes")
     project("paths", "Finding routes through a maze", "AI", "Berkeley AI exercise",
             "Python, Graph search", "Pacman/blob/main/search/search.py",
             "This exercise compares how depth-first, breadth-first, uniform-cost and A* search explore a maze. The algorithms track visited states to avoid looping back through the same paths.",
-            "Source code · Depth-first search with a stack and a visited set")
+            "Maze run · Breadth-first search found a 19-step route")
     project("sensors", "Water level and climate monitoring", "IoT", "CSE 406 labs",
             "ESP8266, DHT11, Arduino", "CSE406_Internet_of_Things/tree/main/LAB",
             "These sensor exercises combine an analog water-level reading with digital temperature and humidity readings from a DHT11.",
-            "Source code · Reading and checking sensor values")
+            "Calibration example · Simulated water levels from dry to wet")
     project("serial", "Microcontroller communication tests", "IoT", "CSE 406 labs",
             "ESP32, ESP8266, UART, I2C", "CSE406_Internet_of_Things/tree/main/LAB/LAB_04_I2C_ESP32_Master_Slave",
             "The labs test serial communication between boards. The UART exercises compare sender and receiver behavior, while the I2C tests vary message size and timing.",
-            "Source code · ESP32 I2C requests and responses")
+            "Lab report · I²C throughput and error rates at 400 kHz")
     project("arrays", "NumPy array exercises", "Data analysis", "Python practice",
             "Python, NumPy", "saifur-Rahman",
             "Short exercises cover reshaping arrays, extracting rows and columns, and creating identity matrices and random samples.",
-            "Source code · Reshaping arrays and building matrices")
+            "NumPy output · A 3 × 3 identity matrix")
     project("gdp", "GDP trends by country", "Data analysis", "Streamlit template",
             "Python, Streamlit", "gdp-dashboard",
             "This Streamlit starter dashboard compares GDP across selected countries and years. It includes a time-series chart and a summary for the final year.",
-            "Template code · Plotting GDP by country")
+            "Streamlit dashboard · GDP trends across six countries")
 
     return {
         "skill": [entry(skill, skill) for skill in skills.rstrip(".").replace(" and ", ", ").split(", ")],

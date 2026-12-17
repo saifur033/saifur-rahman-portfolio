@@ -150,10 +150,10 @@
         <article id="{{ item.slug }}" class="project-card searchable" data-keywords="{{ item.data.get('keywords', '') }}" data-category="{{ item.data.get('category', '').strip().lower() }}">
           {% if item.data.get('image_filename') and not item.data.image_filename.lower().endswith('.pdf') %}<img class="project-cover" src="{{ url_for('public.media', filename=item.data.image_filename) }}" alt="" loading="lazy">
           {% elif item.data.get('screenshot') %}
-            {% set shot = url_for('static', filename=item.data.screenshot) %}
+            {% set shot = url_for('static', filename=item.data.screenshot, v=2) %}
             <button type="button" class="previewable project-shot" data-image="{{ shot }}"
                     data-title="{{ item.title }}" data-description="{{ item.data.caption }}"
-                    aria-label="Enlarge screenshot of {{ item.title }}">
+                    aria-label="Enlarge preview of {{ item.title }}">
               <img src="{{ shot }}" loading="{{ 'eager' if loop.index <= 2 else 'lazy' }}" alt="{{ item.data.caption }}">
               <span>{{ item.data.caption }} ↗</span>
             </button>

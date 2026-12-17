@@ -37,6 +37,7 @@ class PortfolioSmokeTest(unittest.TestCase):
             self.assertIn('data-filter="text analysis"', projects)
             self.assertNotIn('project-cover-placeholder', projects)
             shots = re.findall(r'class="previewable project-shot" data-image="([^"]+)"', projects)
+            self.assertNotIn("Source code ·", projects)
             self.assertEqual(len(shots), 15)
             self.assertEqual(len(set(shots)), len(shots))
             for path in shots:
