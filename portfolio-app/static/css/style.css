@@ -3319,45 +3319,27 @@ body:not(.dark) .filter.active {color: white; background: var(--teal)}
 #projects-list .project-content {flex: 1; display: flex; flex-direction: column; gap: 12px}
 #projects-list .project-content > * {margin: 0}
 #projects-list .item-links {margin-top: auto; padding-top: 8px; flex-wrap: wrap}
-.project-art {
-    background: linear-gradient(125deg,#102535,#163d50);
-    color: white;
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 14px;
-    min-height: 158px;
-    font-size: .94rem;
-    text-align: center;
+#projects #projectFilters {flex: 1 1 100%; order: 2; gap: 8px}
+#projects .project-shot {
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    text-align: left;
+    cursor: zoom-in;
 }
-.departure-bar {
-    width: min(78%,320px);
-    height: 16px;
-    background: linear-gradient(to right,#58e1d1 31.91%,#ffa579 31.91%);
-    border-radius: 4px;
+.project-shot img {
+    display: block;
+    width: 100%;
+    height: clamp(180px, 18vw, 270px);
+    object-fit: contain;
+    background: #e9edf1;
 }
-.caption-flow {
-    background: linear-gradient(125deg,#191d41,#36396c);
-    grid-template-columns: auto auto;
-    justify-content: center;
-    gap: 22px 8px;
+.project-shot span {
+    display: block;
+    padding: 10px 18px;
+    font-size: .84rem;
+    border-bottom: 1px solid var(--line);
 }
-.caption-flow span {grid-column: 1/-1}
-.caption-flow strong {
-    position: relative;
-    border: 1px solid #929fe5;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: clamp(.72rem,1.2vw,.9rem);
-}
-.caption-flow strong::before {
-    content: "";
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    width: calc(50% + 6px);
-    height: 13px;
-    border-left: 1px solid #929fe5;
-    border-top: 1px solid #929fe5;
-}
-.caption-flow strong:last-child::before {transform: translateX(-100%) scaleX(-1)}
+#projects .project-shot:focus-visible {outline: 3px solid var(--teal); outline-offset: -4px}

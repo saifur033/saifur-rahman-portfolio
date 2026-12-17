@@ -149,17 +149,14 @@
       {% for item in data.project %}
         <article id="{{ item.slug }}" class="project-card searchable" data-keywords="{{ item.data.get('keywords', '') }}" data-category="{{ item.data.get('category', '').strip().lower() }}">
           {% if item.data.get('image_filename') and not item.data.image_filename.lower().endswith('.pdf') %}<img class="project-cover" src="{{ url_for('public.media', filename=item.data.image_filename) }}" alt="" loading="lazy">
-          {% elif item.slug == 'attrition' %}
-            <div class="project-art">
-              <span>Departures in the test set</span>
-              <div class="departure-bar" aria-hidden="true"></div>
-              <strong>15 detected · 32 missed</strong>
-            </div>
-          {% elif item.slug == 'captions' %}
-            <div class="project-art caption-flow">
-              <span>Facebook caption</span>
-              <strong>Emotion analysis</strong><strong>Reach prediction</strong>
-            </div>
+          {% elif item.data.get('screenshot') %}
+            {% set shot = url_for('static', filename=item.data.screenshot) %}
+            <button type="button" class="previewable project-shot" data-image="{{ shot }}"
+                    data-title="{{ item.title }}" data-description="{{ item.data.caption }}"
+                    aria-label="Enlarge screenshot of {{ item.title }}">
+              <img src="{{ shot }}" loading="{{ 'eager' if loop.index <= 2 else 'lazy' }}" alt="{{ item.data.caption }}">
+              <span>{{ item.data.caption }} ↗</span>
+            </button>
           {% endif %}
           <div class="project-content">
             <div class="project-meta">{% if item.data.get('context') %}<span>{{ item.data.context }}</span>{% endif %}{% if item.data.get('featured') in [true, 1, 'true', 'True', '1', 'yes', 'Yes'] %}<span class="featured-label">Featured</span>{% endif %}{% if item.data.get('category') %}<span>{{ item.data.category }}</span>{% endif %}</div>

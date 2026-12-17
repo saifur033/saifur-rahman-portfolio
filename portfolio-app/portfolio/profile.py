@@ -57,6 +57,74 @@ def room_defaults():
     def entry(title, slug, **fields):
         return {"title": title, "id": slug, "slug": slug, "data": fields}
 
+    projects = [
+        entry(title, key, summary=body, category="HR analytics" if key == "attrition" else "Text analysis",
+              keywords=keywords, context=context.split(" · ")[0], github=f"{github}/{repo}",
+              technologies=context.split(" · ")[1],
+              screenshot="hr_insight/dashboard.png" if key == "attrition" else "projects/captions.png",
+              caption="Dashboard · Employee attrition patterns" if key == "attrition"
+              else "Notebook output · Predicted versus actual reach categories for logistic regression")
+        for _, key, context, title, body, repo, keywords in stories if repo
+    ]
+
+    def project(slug, title, category, context, tools, path, summary, caption):
+        projects.append(entry(title, slug, summary=summary, category=category, context=context,
+                              technologies=tools, github=f"{github}/{path}", keywords=path.split('/')[0],
+                              screenshot=f"projects/{slug}.png", caption=caption))
+
+    project("sales", "Walmart sales by store and season", "Data analysis", "CSE 303 lab",
+            "Python, Matplotlib", "CSE-303/blob/main/walmart_sales_plotting.ipynb",
+            "Which stores have similar sales patterns? This notebook compares weekly sales across stores and months, then looks at holiday weeks and temperature.",
+            "Notebook output · Weekly sales by store and month")
+    project("attendance", "Fingerprint attendance system", "IoT", "CSE 406 project",
+            "ESP8266, Arduino, C++", "CSE406_Internet_of_Things/tree/main/Project",
+            "This attendance prototype separates fingerprint enrollment from daily check-in. The device matches a scan against registered fingerprints and sends attendance records over Wi-Fi.",
+            "Project report · Fingerprint reader, display and controller wiring")
+    project("network", "Apex University campus network", "Networks", "CSE 405 project",
+            "Cisco Packet Tracer, OSPF", "apex-network-design",
+            "The design connects five campus networks with dynamic routing. Wired and wireless clients share central services for IP addresses, domain names and web access.",
+            "Network report · Five campus networks and their router links")
+    project("inventory", "Smartphone restocking agent", "AI", "CSE 366 lab",
+            "Python, Pandas", "CSE366-AI-Lab-Project/blob/main/smartphone_inventory_agent.ipynb",
+            "When should a store buy more phones? This rule-based agent uses price discounts and stock thresholds to decide how many units to order.",
+            "Notebook code · Order decisions based on price and stock")
+    project("income", "Working hours and income", "Data analysis", "CSE 303 lab",
+            "Python, Matplotlib", "CSE-303/blob/main/adult_income.ipynb",
+            "This analysis compares age and weekly working hours across income groups. Separate charts show how education levels and employment types vary in the dataset.",
+            "Notebook output · Distribution of hours worked per week")
+    project("health", "Reported cases across WHO regions", "Data analysis", "CSE 303 lab",
+            "Python, Matplotlib", "CSE-303/blob/main/practice_EDA%20%281%29.ipynb",
+            "This notebook groups reported deaths by WHO region and plots confirmed cases against deaths. A separate view compares the spread of new case counts within each region.",
+            "Notebook output · Total reported deaths by WHO region")
+    project("moon", "Moon and Star thread simulation", "Systems", "Simulation",
+            "C, POSIX threads", "moon-star-simulation",
+            "Moon and Star run on separate threads. Semaphores coordinate their turns with a third thread, while a mutex protects the shared simulation state.",
+            "Source code · The whisper thread and synchronization logic")
+    project("search", "Multi-agent search with alpha-beta pruning", "AI", "Berkeley AI exercise",
+            "Python, Minimax", "Alpha-Beta-Pruning/blob/main/multiAgents.py",
+            "The search agent evaluates moves against several opponents. Alpha-beta bounds let it skip branches that cannot improve the decision. The exercise uses the Berkeley Pacman framework.",
+            "Source code · Recursive search and stopping conditions")
+    project("paths", "Finding routes through a maze", "AI", "Berkeley AI exercise",
+            "Python, Graph search", "Pacman/blob/main/search/search.py",
+            "This exercise compares how depth-first, breadth-first, uniform-cost and A* search explore a maze. The algorithms track visited states to avoid looping back through the same paths.",
+            "Source code · Depth-first search with a stack and a visited set")
+    project("sensors", "Water level and climate monitoring", "IoT", "CSE 406 labs",
+            "ESP8266, DHT11, Arduino", "CSE406_Internet_of_Things/tree/main/LAB",
+            "These sensor exercises combine an analog water-level reading with digital temperature and humidity readings from a DHT11.",
+            "Source code · Reading and checking sensor values")
+    project("serial", "Microcontroller communication tests", "IoT", "CSE 406 labs",
+            "ESP32, ESP8266, UART, I2C", "CSE406_Internet_of_Things/tree/main/LAB/LAB_04_I2C_ESP32_Master_Slave",
+            "The labs test serial communication between boards. The UART exercises compare sender and receiver behavior, while the I2C tests vary message size and timing.",
+            "Source code · ESP32 I2C requests and responses")
+    project("arrays", "NumPy array exercises", "Data analysis", "Python practice",
+            "Python, NumPy", "saifur-Rahman",
+            "Short exercises cover reshaping arrays, extracting rows and columns, and creating identity matrices and random samples.",
+            "Source code · Reshaping arrays and building matrices")
+    project("gdp", "GDP trends by country", "Data analysis", "Streamlit template",
+            "Python, Streamlit", "gdp-dashboard",
+            "This Streamlit starter dashboard compares GDP across selected countries and years. It includes a time-series chart and a summary for the final year.",
+            "Template code · Plotting GDP by country")
+
     return {
         "skill": [entry(skill, skill) for skill in skills.rstrip(".").replace(" and ", ", ").split(", ")],
         "career": [entry(role, org, period=date, organization=org, description=body)
@@ -90,10 +158,7 @@ def room_defaults():
             entry("Panacea Research Center", "panacea-ewu",
                   description="I served as Panacea Research Center’s campus ambassador at East West University."),
         ],
-        "project": [entry(title, key, summary=body, category="HR analytics" if key == "attrition" else "Text analysis",
-                          keywords=keywords, context=context.split(" · ")[0],
-                          github=f"{github}/{repo}", technologies=context.split(" · ")[1])
-                    for _, key, context, title, body, repo, keywords in stories if repo],
+        "project": projects,
         "publication": [entry("TumorXAI", "research", type="ICIDA · arXiv", year="2025",
                               abstract=stories[4][4])],
         "leadership": [

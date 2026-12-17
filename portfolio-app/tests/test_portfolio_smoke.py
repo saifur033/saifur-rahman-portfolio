@@ -36,6 +36,12 @@ class PortfolioSmokeTest(unittest.TestCase):
             self.assertIn('data-filter="hr analytics"', projects)
             self.assertIn('data-filter="text analysis"', projects)
             self.assertNotIn('project-cover-placeholder', projects)
+            shots = re.findall(r'class="previewable project-shot" data-image="([^"]+)"', projects)
+            self.assertEqual(len(shots), 15)
+            self.assertEqual(len(set(shots)), len(shots))
+            for path in shots:
+                with client.get(path) as response:
+                    self.assertEqual(response.status_code, 200)
             certificates = client.get("/rooms/certificates").data
             self.assertIn(b"TEST-0042", certificates)
             self.assertIn(b"test-0042", certificates)
