@@ -23,6 +23,16 @@ class PortfolioSmokeTest(unittest.TestCase):
                 db.commit()
 
             self.assertEqual(client.get('/health').json, {'status': 'ok'})
+            with app.app_context():
+                db = get_db()
+                db.execute("INSERT INTO content(kind,title,slug,data,status) VALUES(?,?,?,?,?)",
+                           ("certificate", "Test credential", "test-id",
+                            json.dumps({"credential_id": "TEST-0042"}), "published"))
+                db.commit()
+            certificates = client.get("/rooms/certificates").data
+            self.assertIn(b"TEST-0042", certificates)
+            self.assertIn(b"test-0042", certificates)
+            self.assertNotIn(b"10-Day Excel", certificates)
             page = client.get('/')
             self.assertEqual(page.status_code, 200)
             html = page.get_data(as_text=True)
