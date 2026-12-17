@@ -3297,3 +3297,67 @@ body:not(.dark) .filter.active {color: white; background: var(--teal)}
     .credential-search {align-items: stretch; flex-direction: column}
     .credential-search input {width: 100%}
 }
+/* Project index and case study */
+#projects .project-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-block: 20px;
+}
+#projects #sr-project-search {flex: 1 1 220px; min-width: 0; margin: 0}
+#projects #projectFilters {padding: 0; margin: 0; flex-wrap: wrap}
+#sr-search-count {font-size: .86rem}
+#projects-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(360px,100%),1fr));
+    padding-inline: var(--inset);
+}
+#projects [hidden] {display: none !important}
+#projects-list, #projects-list article, #hr-insight, #hr-insight details {scroll-margin-top: 100px}
+#projects-list .project-card {display: flex; flex-direction: column}
+#projects-list .project-cover {object-fit: contain; height: 190px}
+#projects-list .project-content {flex: 1; display: flex; flex-direction: column; gap: 12px}
+#projects-list .project-content > * {margin: 0}
+#projects-list .item-links {margin-top: auto; padding-top: 8px; flex-wrap: wrap}
+.project-art {
+    background: linear-gradient(125deg,#102535,#163d50);
+    color: white;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 14px;
+    min-height: 158px;
+    font-size: .94rem;
+    text-align: center;
+}
+.departure-bar {
+    width: min(78%,320px);
+    height: 16px;
+    background: linear-gradient(to right,#58e1d1 31.91%,#ffa579 31.91%);
+    border-radius: 4px;
+}
+.caption-flow {
+    background: linear-gradient(125deg,#191d41,#36396c);
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 22px 8px;
+}
+.caption-flow span {grid-column: 1/-1}
+.caption-flow strong {
+    position: relative;
+    border: 1px solid #929fe5;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: clamp(.72rem,1.2vw,.9rem);
+}
+.caption-flow strong::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: calc(50% + 6px);
+    height: 13px;
+    border-left: 1px solid #929fe5;
+    border-top: 1px solid #929fe5;
+}
+.caption-flow strong:last-child::before {transform: translateX(-100%) scaleX(-1)}

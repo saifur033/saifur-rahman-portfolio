@@ -29,6 +29,13 @@ class PortfolioSmokeTest(unittest.TestCase):
                            ("certificate", "Test credential", "test-id",
                             json.dumps({"credential_id": "TEST-0042"}), "published"))
                 db.commit()
+            projects = client.get("/rooms/projects?lang=en").get_data(as_text=True)
+            for slug in ("attrition", "captions"):
+                self.assertEqual(projects.count(f'id="{slug}"'), 1)
+                self.assertLess(projects.index(f'id="{slug}"'), projects.index('id="hr-insight"'))
+            self.assertIn('data-filter="hr analytics"', projects)
+            self.assertIn('data-filter="text analysis"', projects)
+            self.assertNotIn('project-cover-placeholder', projects)
             certificates = client.get("/rooms/certificates").data
             self.assertIn(b"TEST-0042", certificates)
             self.assertIn(b"test-0042", certificates)

@@ -2,7 +2,7 @@
 {% block title %}{% if room_id %}{{ portfolio_rooms[room_id][1 if lang == 'bn' else 0] }} · {% endif %}{{ profile.get('name') or 'Saifur Rahman' }} · Portfolio{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='hr_insight/v2.css') }}">
-<script defer src="{{ url_for('static', filename='hr_insight/v2.js') }}"></script>
+<script defer src="{{ url_for('static', filename='hr_insight/v2.js', v='3') }}"></script>
 {% if not room_id %}
 <script type="importmap">
   {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
@@ -133,22 +133,36 @@
 
 {% if room_id == 'projects' %}
   <article class="room-panel section-projects" id="projects" aria-labelledby="projectsTitle" tabindex="-1">
-    <div class="panel-head"><span>02</span><h2 id="projectsTitle">Projects &amp; Innovation</h2><a href="#projects-list">Browse ↓</a></div>
-    <div class="section-intro"><p class="section-kicker">SELECTED WORK</p><p>Explore published projects, methods and outcomes.</p></div>
-    {% include 'hr_insight.html' %}
-    <div class="filters" id="projectFilters" role="group" aria-label="Filter projects">
-      <button class="filter active" data-filter="all" data-filter-target="projects-list" type="button" aria-pressed="true">All</button>
-      {% for category in data.category %}<button class="filter" data-filter="{{ category.title|lower }}" data-filter-target="projects-list" type="button" aria-pressed="false">{{ category.title }}</button>{% endfor %}
-    </div>
+    <div class="panel-head"><span>02</span><h2 id="projectsTitle">Selected work</h2><a href="#projects-list">Browse ↓</a></div>
     <div class="project-search">
-      <label for="sr-project-search">Search published projects</label><input id="sr-project-search" type="search" placeholder="Search skills, projects..."/><p id="sr-search-count" aria-live="polite"></p>
+      <input id="sr-project-search" type="search" aria-label="Search projects and skills" placeholder="Search projects or skills">
+      <div class="filters" id="projectFilters" role="group" aria-label="Filter projects">
+        <button class="filter active" data-filter="all" type="button" aria-pressed="true">All</button>
+        {% for category in data.project|map(attribute='data.category', default='')|unique if category %}
+          <button class="filter" data-filter="{{ category.strip().lower() }}" type="button" aria-pressed="false">{{ category }}</button>
+        {% endfor %}
+      </div>
+      <span id="sr-search-count" role="status"></span>
+      <button hidden class="text-button" type="button" id="clear-projects">Clear search and filters</button>
     </div>
     <div id="projects-list" class="project-showcase">
       {% for item in data.project %}
-        <article id="{{ item.slug }}" class="project-card searchable" data-category="{{ item.data.get('category', '').strip().lower() }}">
-          {% if item.data.get('image_filename') and not item.data.image_filename.lower().endswith('.pdf') %}<img class="project-cover" src="{{ url_for('public.media', filename=item.data.image_filename) }}" alt="" loading="lazy">{% else %}<div class="project-cover project-cover-placeholder" aria-hidden="true"><span>SR</span></div>{% endif %}
+        <article id="{{ item.slug }}" class="project-card searchable" data-keywords="{{ item.data.get('keywords', '') }}" data-category="{{ item.data.get('category', '').strip().lower() }}">
+          {% if item.data.get('image_filename') and not item.data.image_filename.lower().endswith('.pdf') %}<img class="project-cover" src="{{ url_for('public.media', filename=item.data.image_filename) }}" alt="" loading="lazy">
+          {% elif item.slug == 'attrition' %}
+            <div class="project-art">
+              <span>Departures in the test set</span>
+              <div class="departure-bar" aria-hidden="true"></div>
+              <strong>15 detected · 32 missed</strong>
+            </div>
+          {% elif item.slug == 'captions' %}
+            <div class="project-art caption-flow">
+              <span>Facebook caption</span>
+              <strong>Emotion analysis</strong><strong>Reach prediction</strong>
+            </div>
+          {% endif %}
           <div class="project-content">
-            <div class="project-meta">{% if item.data.get('featured') in [true, 1, 'true', 'True', '1', 'yes', 'Yes'] %}<span class="featured-label">Featured</span>{% endif %}{% if item.data.get('category') %}<span>{{ item.data.category }}</span>{% endif %}</div>
+            <div class="project-meta">{% if item.data.get('context') %}<span>{{ item.data.context }}</span>{% endif %}{% if item.data.get('featured') in [true, 1, 'true', 'True', '1', 'yes', 'Yes'] %}<span class="featured-label">Featured</span>{% endif %}{% if item.data.get('category') %}<span>{{ item.data.category }}</span>{% endif %}</div>
             <h3>{{ item.title }}</h3>
             {% if item.data.get('summary') %}<p>{{ item.data.summary }}</p>{% endif %}
             {% if item.data.get('technologies') %}<div class="tech-tags" aria-label="Technologies">{% for tech in item.data.technologies.split(',') %}<span>{{ tech.strip() }}</span>{% endfor %}</div>{% endif %}
@@ -161,11 +175,14 @@
                 {% if item.data.get('video_url') %}<a href="{{ item.data.video_url }}" target="_blank" rel="noopener noreferrer">Project video ↗</a>{% endif %}
               </details>
             {% endif %}
-            <div class="item-links">{% if item.data.get('github') %}<a href="{{ item.data.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}{% if item.data.get('demo') %}<a href="{{ item.data.demo }}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>{% endif %}<button class="text-button shortlist" type="button" data-key="project-{{ item.id }}" data-title="{{ item.title }}" aria-pressed="false">＋ Shortlist</button></div>
+            <div class="item-links">{% if item.slug == 'attrition' %}<a href="#hr-insight">Case study ↓</a>{% endif %}{% if item.data.get('github') %}<a href="{{ item.data.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}{% if item.data.get('demo') %}<a href="{{ item.data.demo }}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>{% endif %}<button class="text-button shortlist" type="button" data-key="project-{{ item.id }}" data-title="{{ item.title }}" aria-pressed="false">＋ Shortlist</button></div>
           </div>
         </article>
       {% else %}<p class="empty">No projects have been published yet.</p>{% endfor %}
     </div>
+    {% if 'attrition' in data.project|map(attribute='slug') %}
+      {% include 'hr_insight.html' %}
+    {% endif %}
   </article>
 {% endif %}
 
