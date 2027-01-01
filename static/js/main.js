@@ -250,3 +250,14 @@
   lab.addEventListener('change', draw);
   draw();
 })();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const query = document.getElementById('orgFilter');
+    if (!query) return;
+    const entries = Array.from(document.querySelectorAll('#orgList article'));
+    query.addEventListener('input', () => {
+        const keyword = query.value.trim().toLowerCase();
+        for (const entry of entries) entry.hidden = !entry.textContent.toLowerCase().includes(keyword);
+        document.getElementById('orgEmpty').hidden = entries.some(entry => !entry.hidden);
+    });
+});

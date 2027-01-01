@@ -3558,3 +3558,13 @@ body:has(#certificates) .room-arrival .eyebrow {display:none}
 }
 @media(max-width:950px){.trophy-display .trophy-piece{width:calc(50% - 2px)}}
 @media(max-width:620px){.trophy-display .trophy-piece{width:100%}}
+
+#organizations {scroll-margin-top:160px}
+.org-filter {display:grid;gap:7px;font-size:.85rem;margin:1rem 0;width:min(100%,410px)}
+.org-filter input {background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px;padding:12px;width:100%;min-width:0;font-size:16px}
+#orgList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 28px}
+#orgList article:not([hidden]) {display:grid;grid-template-columns:40px 1fr;gap:14px;border-top:1px solid var(--line);padding:22px 0;align-content:start}
+#orgList img {border-radius:10px;object-fit:contain;background:white}
+#orgList h4 {font-size:1.04rem;line-height:1.3;margin:0;letter-spacing:-.02em}
+.role-period {font-size:.89rem;line-height:1.45;margin-top:7px}
+.role-period small {display:block;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.82rem}
