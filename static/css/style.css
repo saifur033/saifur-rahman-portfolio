@@ -3532,3 +3532,29 @@ body:has(#certificates) .room-arrival .eyebrow {display:none}
     .exhibit::before {top:21px}
     .exhibit::after {top:30px}
 }
+
+/* Bronze mullions, smoked glass and a lit edge on each shelf */
+.section-trophies .trophy-display{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:2px;padding:clamp(5px,1vw,16px);background:linear-gradient(120deg,#372b22,#9e8256 32%,#39291f 62%,#816541);border:3px solid #30251c;box-shadow:0 16px 40px #0005,inset 0 0 0 2px #d8b987;border-radius:6px}
+.trophy-display .trophy-piece{width:calc(33.333% - 2px);padding:0;border:0;border-radius:0;background:#10191d;color:#f7e8ca;box-shadow:inset 0 0 24px #0009}
+.vitrine{position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(285px,26vw,375px);background:radial-gradient(ellipse at 50% 0,#ffefbf66,transparent 59%),linear-gradient(90deg,#091116,#26373d 45%,#18262c 84%,#071116);border:4px ridge #967554;overflow:hidden}
+.vitrine i{position:absolute;inset:0;background:radial-gradient(ellipse 17% 1.8% at 50% 5%,#fff 65%,#ffdf96 80%,transparent),radial-gradient(ellipse 38% 11% at 50% 5%,#ffd88b99,transparent),linear-gradient(#fff2cb59,transparent 89%);clip-path:polygon(0 0,100% 0,100% 5%,66% 5%,100% 94%,0 94%,34% 5%,0 5%)}
+.vitrine:before{content:"";position:absolute;inset:auto 0 3%;height:19%;background:radial-gradient(ellipse,#f6d29280,#91c9d033 63%,#07222c99);clip-path:polygon(13% 0,87% 0,100% 100%,0 100%);border-block:1px solid #acd7ce  ;border-bottom:5px ridge #bee5df}
+.vitrine:after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(114deg,#fff2,transparent 16%,#fff1 16.3%,transparent 32%,transparent 68%,#ddfaff16 68.3%,transparent 78%),linear-gradient(90deg,#c0edff25,transparent 8% 92%,#b8f4ff30);box-shadow:inset 0 0 0 1px #ecffff66,inset 0 -9px 14px #8ce9ff22}
+.vitrine .trophy-art{position:relative;width:73%;height:70%;margin:0;overflow:visible;grid-template-rows:minmax(0,1fr);border:0;background:none;perspective:700px}
+.vitrine .trophy-art:before{content:"";position:absolute;bottom:-4%;width:97%;height:7%;background:linear-gradient(#dcb978,#644932 20%,#191515 30%,#3c2f27 85%,#cfa972);box-shadow:0 9px 12px #000b;transform:perspective(120px) rotateX(18deg)}
+.vitrine img,.vitrine strong{position:relative;max-width:100%;max-height:95%;width:auto;height:auto;filter:drop-shadow(4px 9px 7px #0008);transform:rotateY(-8deg);align-self:end;bottom:2%}
+.vitrine strong{display:grid;place-items:center;width:72%;height:76%;background:linear-gradient(125deg,#976b34,#fff1bc,#c29758);outline:3px double #513d23;outline-offset:-10px;color:#322613;font:600 1.45rem Georgia;padding:18px}
+.inscription{padding:20px 14px 25px}
+.inscription .section-kicker,.inscription a,.inscription summary{color:#e3c288;font-size:.79rem}
+.inscription h3{font:500 clamp(21px,2vw,28px)/1.16 Georgia;color:#fff1d5;margin:9px auto}
+.inscription small,.inscription details p{color:#c6d6d9}
+.inscription details{margin:10px auto}
+.inscription summary{cursor:pointer}
+#studio3d #labDemo:not([hidden]){display:block;position:absolute;bottom:9px;left:10px;z-index:8;background:#081c24e8;border:1px solid #81e0cc;color:#c1fff0;font:600 12px system-ui;padding:8px 12px;border-radius:6px;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+.vitrine img,.vitrine:after{transition:transform .45s ease}
+.vitrine:hover img,.vitrine button:focus-visible img{transform:translateY(-3%) rotateY(0) scale(1.055)}
+.vitrine:hover:after{transform:translateX(6%)}
+}
+@media(max-width:950px){.trophy-display .trophy-piece{width:calc(50% - 2px)}}
+@media(max-width:620px){.trophy-display .trophy-piece{width:100%}}

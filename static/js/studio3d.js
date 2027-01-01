@@ -833,6 +833,7 @@
         function go(id) {
             const room = roomMap[id];
             if (!room || state !== 'idle') return false;
+            closeUp=false;demo.textContent='Run classifier';demo.setAttribute('aria-pressed','false');lookTarget.y=2.15;
             target = { id, ...room };
             state = 'walking';
             schedule();
@@ -870,6 +871,81 @@
         const pointer = new THREE.Vector2();
         const pickableObjects = pickableDoors.map((door) => door.object);
 
+        // A miniature nearest-centroid lesson drawn into one GPU texture.
+        const demo = $('#labDemo');
+        let closeUp = false;
+        const rig = guide.userData.body;
+        const head = new THREE.Group();
+        head.position.y = 1.82;
+        rig.add(head);
+        rig.children.slice().forEach(part=>{
+            if(part!==head && part.position.y>1.88){
+                head.add(part);
+                part.position.y-=1.82;
+            }
+        });
+        const tablet = new THREE.Group();
+        rig.add(tablet);
+        tablet.position.set(-.41,1.25,.46);
+        tablet.rotation.x=-.48;
+        tablet.rotation.z=.15;
+        box(tablet,.54,.37,.047,M.brass,0,0,0);
+        box(tablet,.51,.34,.05,M.teal,0,0,0);
+        box(tablet,.18,.02,.01,M.white,0,0,.027);
+        const chart=document.createElement('canvas');
+        chart.width=720; chart.height=480;
+        const ctx=chart.getContext('2d');
+        const texture=new THREE.CanvasTexture(chart);
+        texture.colorSpace=THREE.SRGBColorSpace;
+        const panel=new THREE.Group();
+        guide.add(panel);
+        panel.position.set(1.89,1.88,.25);
+        panel.rotation.y=-.12;
+        box(panel,1.89,1.28,.06,M.brass,0,0,-.035);
+        mesh(new THREE.PlaneGeometry(1.86,1.24),new THREE.MeshBasicMaterial({map:texture}),panel,0,0,0,false);
+        const points=[[[95,290],[184,345],[268,257],[181,197],[314,322]],[[386,172],[468,110],[555,204],[627,139],[506,299]]];
+        const means=points.map(group=>[0,1].map(k=>group.reduce((sum,p)=>sum+p[k],0)/group.length));
+        const score=(x,y)=>means.reduce((sum,[a,b],i)=>sum+(i?-1:1)*((x-a)**2+(y-b)**2),0);
+        const boundary=y=>-score(0,y)/(score(1,y)-score(0,y));
+        let lastStep=-1;
+        function lesson(){
+            const t=reducedMotion?6:Math.min(6,elapsed);
+            const step=Math.floor(t*10);
+            if(step===lastStep)return;
+            lastStep=step;
+            ctx.fillStyle='#071e2b';ctx.fillRect(0,0,720,480);
+            ctx.fillStyle='#d2f6ec';ctx.font='bold 31px Segoe UI';
+            ctx.fillText('01   /   NEAREST CENTROID',35,52);
+            ctx.fillStyle='#214050';
+            for(let x=40;x<700;x+=40)for(let y=90;y<400;y+=40)ctx.fillRect(x,y,3,3);
+            points.forEach((group,i)=>{
+                ctx.fillStyle=ctx.strokeStyle=i?'#ffc673':'#52f5da';
+                group.forEach(([x,y],j)=>{
+                    if(j>t*3)return;
+                    if(i) ctx.fillRect(x-12,y-12,24,24);
+                    else {ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();}
+                });
+                if(t>2){ctx.lineWidth=5;ctx.beginPath();ctx.arc(...means[i],22,0,Math.PI*2);ctx.stroke();}
+            });
+            if(t>3){
+                const y=84+Math.min(1,(t-3)/1.5)*305;
+                ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(boundary(84),84);ctx.lineTo(boundary(y),y);ctx.stroke();
+            }
+            ctx.font='28px Segoe UI';ctx.fillStyle='#fff';
+            ctx.fillText(t<2?'Plot two classes':t<3?'Find each class centre':t<4.5?'Draw the equal-distance line':'Predict the closest centre',35,448);
+            texture.needsUpdate=true;
+        }
+        host.appendChild(demo);
+        demo.hidden=false;
+        function focusLesson(on){
+            closeUp=on;elapsed=0;cameraLookX=0;
+            demo.textContent=on?'Back to office':'Run classifier';
+            demo.setAttribute('aria-pressed',String(on));
+            demo.setAttribute('aria-label',on?'Back to office':'Run classifier: see how the nearest class centre predicts a label');
+            refresh();
+        }
+        demo.addEventListener('click',()=>focusLesson(!closeUp));
+
         function roomAtPointer(event) {
             const bounds = renderer.domElement.getBoundingClientRect();
             pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
@@ -887,6 +963,7 @@
         });
         renderer.domElement.addEventListener('click', (event) => {
             const room = roomAtPointer(event);
+            if (closeUp) return;
             if (room) { if (reducedMotion) openRoom(room.id); else go(room.id); }
         });
         const startTour = $('#startTour');
@@ -946,13 +1023,30 @@
             elapsed += dt;
             updateExhibit(reducedMotion ? 0 : elapsed);
             const walking = state === 'walking' || state === 'entering';
-            const wave = idle && !reducedMotion && elapsed < 2.6 ? Math.sin(Math.PI * elapsed / 2.6) : 0;
-            guide.userData.legs.forEach((leg, i) => {
-                const swing = walking ? Math.sin(elapsed * 12 + i * Math.PI) : 0;
-                leg.rotation.x = swing * 0.48;
-                const arm = guide.userData.arms[i];
-                arm.rotation.x = -swing * 0.38;
-                arm.rotation.z = i ? wave * (2.07 + 0.24 * Math.sin(elapsed * 10)) : -0.11;
+            demo.hidden=!idle;
+            panel.visible=idle;
+            tablet.visible=idle;
+            const t=reducedMotion?6:Math.min(elapsed,6);
+            const explain=idle?Math.sin(Math.PI*Math.min(1,t/6)):0;
+            head.rotation.y=idle ? 0.18+.72*explain:0;
+            head.rotation.x=idle ? 0.25*Math.max(0,1-t/1.7):0;
+            rig.rotation.y=idle ? 0.13*explain:0;
+            if(idle){
+                lesson();
+                cameraX=closeUp?-1.83:0;
+                cameraY=closeUp?2.35:6.35;
+                cameraZ=closeUp?3.05+Math.max(4.55,3.2/camera.aspect):15.8;
+                if(closeUp)cameraLookX=-1.85;
+                cameraLookZ=closeUp?2.95:-1.7;
+                lookTarget.y+=((closeUp?1.91:2.15)-lookTarget.y)*(reducedMotion?1:Math.min(1,dt*2));
+                if(reducedMotion){camera.position.set(cameraX,cameraY,cameraZ);lookTarget.set(cameraLookX,lookTarget.y,cameraLookZ);}
+            }
+            guide.userData.legs.forEach((leg,i)=>{
+                const swing=walking?Math.sin(elapsed*12+i*Math.PI):0;
+                leg.rotation.x=swing*.48;
+                const arm=guide.userData.arms[i];
+                arm.rotation.x=idle?(i?-.24:-1.10):-swing*.38;
+                arm.rotation.z=idle?(i?1.23+.86*explain+.16*Math.sin(t*4)*explain:.03):0;
             });
             if (!reducedMotion) {
                 guide.userData.body.position.y = Math.sin(elapsed * 2.5) * 0.018;
@@ -1040,7 +1134,7 @@
                 }
             });
             renderer.render(scene, camera);
-            if (!idle || (!reducedMotion && elapsed < 2.65)) schedule();
+            if (!idle || (!reducedMotion && elapsed < 6.15)) schedule();
         }
 
         const resize = () => {
