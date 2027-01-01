@@ -55,7 +55,7 @@
   });
 
   const setSelectedRoute = (button) => {
-    selectedRoute = button.dataset.route === 'research' ? 'research' : 'journey';
+    selectedRoute = button.dataset.route;
     $$('[data-route]').forEach((route) => {
       const active = route === button;
       route.classList.toggle('active', active);
@@ -67,7 +67,7 @@
     button.addEventListener('click', () => {
       setSelectedRoute(button);
       const startsAtProjects = selectedRoute === 'research';
-      const start = startsAtProjects ? 'Projects & Innovation' : 'About & Career';
+      const start = selectedRoute === 'papers' ? 'Publications' : startsAtProjects ? 'Projects & Innovation' : 'About & Career';
       $('#tourStatus').textContent = `The guide will begin at ${start}.`;
       $('#guideSpeech').textContent = startsAtProjects
         ? 'Let’s explore projects and research.'
@@ -76,7 +76,7 @@
   });
 
   $('#startTour')?.addEventListener('click', () => {
-    const room = selectedRoute === 'research' ? 'projects' : 'about';
+    const room = selectedRoute === 'papers' ? 'publications' : selectedRoute === 'research' ? 'projects' : 'about';
     $(`[data-room="${room}"]`)?.click();
   });
 
@@ -225,4 +225,28 @@
   $$('form[data-confirm]').forEach((form) => form.addEventListener('submit', (event) => {
     if (!confirm(form.dataset.confirm)) event.preventDefault();
   }));
+})();
+
+// Recalculate the two reported holdout confusion matrices in the browser.
+(() => {
+  const lab = document.getElementById('model-lab');
+  if (!lab) return;
+  const plot = lab.querySelector('.matrix');
+  const pct = value => (100 * value).toFixed(2) + '%';
+  function draw() {
+    const baseline = lab.querySelector('input:checked').value === 'base';
+    const caught = baseline ? 0 : 15;
+    const retained = baseline ? 247 : 239;
+    plot.replaceChildren(...Array.from({length:47}, (_, i) => {
+      const mark = document.createElement('i');
+      if (i < caught) mark.className = 'caught';
+      return mark;
+    }));
+    lab.querySelector('#detected').textContent = caught;
+    lab.querySelector('#missed').textContent = 47 - caught;
+    lab.querySelector('#recall').textContent = pct(caught / 47);
+    lab.querySelector('#accuracy').textContent = pct((retained + caught) / 294);
+  }
+  lab.addEventListener('change', draw);
+  draw();
 })();

@@ -34,4 +34,4 @@ if (search) {
   });
   filterProjects();
 }
-if(document.documentElement.lang==='bn'){const pairs={'About':'পরিচিতি','Projects':'প্রজেক্ট','Publications':'প্রকাশনা','Outreach':'আউটরিচ','Certificates':'সার্টিফিকেট','Contact':'যোগাযোগ','About & Career':'পরিচিতি ও ক্যারিয়ার','Projects & Innovation':'প্রজেক্ট ও উদ্ভাবন','Clubs & Outreach':'ক্লাব ও আউটরিচ','Trophy Room':'অর্জন','Event Gallery':'ইভেন্ট গ্যালারি','Quick view':'দ্রুত দেখুন','Explore with guide ↗':'গাইডের সঙ্গে ঘুরুন ↗'};document.querySelectorAll('.topbar nav a,.room-nav button,.panel-head h2,#quickView,#startTour,#quickPanel nav a').forEach(e=>{const t=e.textContent.trim();if(pairs[t])e.textContent=pairs[t]})}})();
+})();

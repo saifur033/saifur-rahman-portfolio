@@ -9,6 +9,15 @@
 
     const fallback = host.querySelector('.scene-fallback');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const compact = matchMedia('(max-width: 720px)').matches || navigator.connection?.saveData ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 4);
+    const activate = $('#enable3d');
+    let started = false;
+    function loadScene() {
+    if (started) return;
+    started = true;
+    if (activate) activate.hidden = true;
+    $('#tourStatus').textContent = 'Loading office…';
     import ('three').then((THREE) => {
         const width = Math.max(host.clientWidth, 320);
         const height = Math.max(host.clientHeight, 280);
@@ -42,18 +51,19 @@
         camera.position.set(0, 6.35, 15.8);
         const lookTarget = new THREE.Vector3(0, 2.15, -1.7);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileView ? 1 : 1.75));
+        const renderer = new THREE.WebGLRenderer({ antialias: !compact, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact || mobileView ? 1 : 1.35));
         renderer.setSize(width, height);
-        renderer.shadowMap.enabled = !mobileView;
+        renderer.shadowMap.enabled = !compact && !mobileView;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.14;
+        renderer.toneMappingExposure = 1.24;
         host.appendChild(renderer.domElement);
         renderer.domElement.setAttribute('aria-hidden', 'true');
         if (fallback) fallback.style.display = 'none';
         host.classList.add('scene-ready');
+        $('#tourStatus').textContent = 'Choose a door or start a tour.';
         const signageLayer = document.createElement('div');
         signageLayer.className = 'room-sign-overlays';
         signageLayer.setAttribute('aria-hidden', 'true');
@@ -67,11 +77,11 @@
         };
         sizeSignage(width);
 
-        scene.add(new THREE.HemisphereLight(0xe3e9ef, 0x4a4137, 1.75));
+        scene.add(new THREE.HemisphereLight(0xe3e9ef, 0x4a4137, 2.25));
         const sunlight = new THREE.DirectionalLight(0xffe8c6, 2.1);
         sunlight.position.set(-7, 12, 8);
         sunlight.castShadow = true;
-        sunlight.shadow.mapSize.set(2048, 2048);
+        sunlight.shadow.mapSize.set(1024, 1024);
         sunlight.shadow.camera.left = -13;
         sunlight.shadow.camera.right = 13;
         sunlight.shadow.camera.top = 12;
@@ -168,7 +178,7 @@
         }
 
         function sphere(parent, r, mat, x, y, z, sx = 1, sy = 1, sz = 1) {
-            const item = mesh(new THREE.SphereGeometry(r, 18, 14), mat, parent, x, y, z);
+            const item = mesh(new THREE.SphereGeometry(r, compact ? 12 : 18, compact ? 9 : 14), mat, parent, x, y, z);
             item.scale.set(sx, sy, sz);
             return item;
         }
@@ -256,21 +266,52 @@
                 box(scene, 1.42, 0.035, 0.4, ceilingDownlight, x, 6.42, z, false);
                 const downlight = new THREE.PointLight(0xffe0b2, 3.8, 9, 2);
                 downlight.position.set(x, 6.16, z);
-                scene.add(downlight);
+                if (x === 0) scene.add(downlight);
             });
         });
-        // Windows on the left wall.
-        box(scene, 0.16, 5.4, 10, M.oak, -10.6, 2.7, -0.1, false);
-        box(scene, 0.1, 4.6, 8.9, M.glass, -10.48, 2.8, -0.2, false);
-        [-4.4, -1.5, 1.4].forEach((z) => box(scene, 0.14, 4.8, 0.12, M.brass, -10.36, 2.8, z, false));
-        box(scene, 0.14, 0.12, 8.9, M.brass, -10.36, 2.8, -0.2, false);
-        // Soft outdoor silhouettes beyond the glass.
-        for (let i = 0; i < 7; i++) {
-            const trunk = cylinder(scene, 0.055, 0.075, 1.2 + (i % 3) * 0.35, M.oak, -11.0, 0.8, -4.1 + i * 1.25, 8);
-            trunk.rotation.z = (i % 2 ? -0.12 : 0.12);
-            sphere(scene, 0.42 + (i % 3) * 0.08, M.green, -11.05, 1.65 + (i % 2) * 0.35, -4.1 + i * 1.25, 1.0, 1.25, 0.8);
+        // Glazed corner office with a procedural twilight cityscape.
+        const city = document.createElement('canvas');
+        city.width = 1024; city.height = 384;
+        const sky = city.getContext('2d');
+        const dusk = sky.createLinearGradient(0, 0, 0, 384);
+        dusk.addColorStop(0, '#436693');
+        dusk.addColorStop(0.54, '#fdcfac');
+        dusk.addColorStop(1, '#799ba7');
+        sky.fillStyle = dusk;
+        sky.fillRect(0, 0, 1024, 384);
+        for (let layer = 0; layer < 3; layer++) {
+            for (let x = 0; x < 1024; x += 49 + layer * 22) {
+                const roof = 78 + layer * 58 + 108 * Math.abs(Math.sin(x * 0.39 + layer));
+                const w = 43 + 22 * layer;
+                sky.fillStyle = ['#71849c', '#435e77', '#21394e'][layer];
+                sky.fillRect(x, roof, w, 384);
+                sky.fillRect(x + 6, roof - 8, w / 3, 10);
+                for (let a = x + 5; a < x + w - 5; a += 11) {
+                    for (let b = roof + 9; b < 384; b += 13) {
+                        sky.fillStyle = Math.cos(a * b) > 0.48 ? '#ffdca8' : '#88aabb66';
+                        sky.fillRect(a,b,6,5);
+                    }
+                }
+            }
         }
-
+        const skyline = new THREE.CanvasTexture(city);
+        skyline.colorSpace = THREE.SRGBColorSpace;
+        const view = new THREE.MeshBasicMaterial({map:skyline,side:THREE.DoubleSide});
+        for (const side of [-1,1]) {
+            const wall = side * 10.8;
+            mesh(new THREE.PlaneGeometry(16,6.8),view,scene,wall,3.7,-3,false).rotation.y = -side * Math.PI / 2;
+            for (const z of [-11,-8,-5,-2,1,4.95]) box(scene,0.12,7.25,0.14,M.navy,wall,3.6,z,false);
+            for (const y of [0.45,4.95,7.08]) box(scene,0.19,0.14,16,M.navy,wall,y,-3,false);
+            box(scene,0.32,0.5,16,M.walnut,wall,0.22,-3,false);
+            box(scene,0.19,0.08,16,coveLight,wall-side*0.12,6.98,-3,false);
+        }
+        // Recessed lighting, acoustic beams and a runner through reception.
+        for (const x of [-9,-5.4,-1.8,1.8,5.4,9]) {
+            box(scene,0.16,0.18,16,M.walnut,x,7.12,-3,false);
+            box(scene,0.055,0.025,16,coveLight,x,7.02,-3,false);
+        }
+        box(scene,5.2,0.035,8.6,M.navy,-2.35,-0.012,5.2,false);
+        for (const x of [-4.8,0.1]) box(scene,0.035,0.015,8.6,M.brass,x,0.011,5.2,false);
         // Wall bays and doors. Each door is a real hinged group so it can open/close.
         const doorDefs = [
             { key: 'about', label: 'ABOUT & CAREER', x: -8.85, accent: '#54d9e8' },
@@ -288,9 +329,9 @@
 
         function textTexture(text, accent = '#e8c98a') {
             const canvas = document.createElement('canvas');
-            const welcomePlaque = text === 'Welcome';
-            canvas.width = welcomePlaque ? 1024 : 2048;
-            canvas.height = welcomePlaque ? 256 : 1024;
+            const welcomePlaque = ['RECEPTION','AI LAB'].includes(text);
+            canvas.width = 1024;
+            canvas.height = welcomePlaque ? 256 : 512;
             const ctx = canvas.getContext('2d');
             const canvasWidth = canvas.width;
             const canvasHeight = canvas.height;
@@ -308,14 +349,14 @@
             const lines = welcomePlaque ? [text] :
                 (parts.length > 1 ? [`${parts[0]} &`, parts[1]] :
                     (text.length > 9 && text.includes(' ') ? text.split(' ') : [text]));
-            let fontSize = welcomePlaque ? 132 : (lines.length > 1 ? 270 : 260);
-            const fontFamily = welcomePlaque ? '"Playfair Display", Georgia, serif' : 'Manrope, "Noto Sans Bengali", Arial, sans-serif';
+            let fontSize = welcomePlaque ? 132 : (lines.length > 1 ? 140 : 132);
+            const fontFamily = welcomePlaque ? '"Playfair Display", Georgia, serif' : 'Manrope, Arial, sans-serif';
             ctx.font = `700 ${fontSize}px ${fontFamily}`;
             while (fontSize > 90 && Math.max(...lines.map((line) => ctx.measureText(line).width)) > canvasWidth - 96) {
                 fontSize -= 2;
                 ctx.font = `700 ${fontSize}px ${fontFamily}`;
             }
-            const lineHeight = lines.length > 1 ? 300 : 0;
+            const lineHeight = lines.length > 1 ? 152 : 0;
             lines.forEach((line, index) => {
                 ctx.fillText(
                     line,
@@ -512,7 +553,7 @@
         counterGlow.position.set(0, 0.22, 1.03);
         desk.add(counterGlow);
         box(desk, 2.9, 0.5, 0.055, M.brass, 0, 0.72, 0.94, false);
-        const deskPlaque = mesh(new THREE.PlaneGeometry(2.8, 0.42), textTexture('Welcome'), desk, 0, 0.72, 0.975, false);
+        const deskPlaque = mesh(new THREE.PlaneGeometry(2.8, 0.42), textTexture('RECEPTION'), desk, 0, 0.72, 0.975, false);
         deskPlaque.rotation.x = 0;
         // Monitor angled slightly toward the receptionist so screen and bezel stay aligned.
         const monitorBezel = box(desk, 1.28, 0.84, 0.12, M.black, 0.15, 2.0, -0.64);
@@ -550,14 +591,70 @@
         makePlant(8.6, -0.5, 1.1);
         makePlant(7.9, 3.2, 0.8);
 
-        // Waiting nook with sofa and side table gives the reception depth and warmth.
-        box(scene, 2.35, 0.55, 0.82, M.sofa, -7.5, 0.43, 2.2);
-        box(scene, 2.35, 0.82, 0.22, M.sofa, -7.5, 0.82, 2.55);
-        box(scene, 0.13, 0.7, 0.75, M.oak, -8.45, 0.35, 2.2);
-        box(scene, 0.13, 0.7, 0.75, M.oak, -6.55, 0.35, 2.2);
-        cylinder(scene, 0.42, 0.48, 0.12, M.oakLight, -5.65, 0.6, 2.1, 24);
-        cylinder(scene, 0.06, 0.06, 0.5, M.brass, -5.65, 0.3, 2.1, 12);
-
+        // Exhibit 01: a layered neural network on a brass and glass plinth.
+        function neuralExhibit() {
+            const exhibit = new THREE.Group();
+            exhibit.position.set(-7.1, 0, 2);
+            scene.add(exhibit);
+            const cyan = new THREE.MeshBasicMaterial({color:0x6affe3});
+            const amber = new THREE.MeshBasicMaterial({color:0xffc375});
+            cylinder(exhibit, 1.53, 1.63, 0.28, M.bronze, 0, .14, 0, 40);
+            cylinder(exhibit, 1.44, 1.45, 0.63, M.navy, 0, .58, 0, 40);
+            cylinder(exhibit, 1.47, 1.47, 0.045, cyan, 0, .92, 0, 40);
+            cylinder(exhibit, 1.4, 1.4, 0.06, M.black, 0, .97, 0, 40);
+            const network = new THREE.Group();
+            exhibit.add(network);
+            network.position.y = 2.28;
+            const nodes = [], edges = [];
+            const layers = [3,5,4,2];
+            const geometry = new THREE.IcosahedronGeometry(.098,1);
+            let previous=[];
+            layers.forEach((count,i)=>{
+                const layer=[];
+                for (let j=0;j<count;j++){
+                    const pos = new THREE.Vector3((i-1.5)*.78,(j-(count-1)/2)*.47,Math.cos(j*2)*.23);
+                    layer.push(pos);
+                    previous.forEach(point=>edges.push(point,pos));
+                    const node=new THREE.Mesh(geometry,i===3 ? amber : cyan);
+                    node.position.copy(pos);
+                    network.add(node);
+                    nodes.push([node,i]);
+                }
+                previous=layer;
+            });
+            const paths=new THREE.BufferGeometry().setFromPoints(edges);
+            network.add(new THREE.LineSegments(paths,new THREE.LineBasicMaterial({
+                color:0x83fff4,transparent:true,opacity:.62
+            })));
+            const glass = new THREE.Mesh(new THREE.CylinderGeometry(1.41,1.41,2.75,40,1,true),
+                new THREE.MeshBasicMaterial({color:0x18617a,transparent:true,opacity:.23,depthWrite:false}));
+            glass.position.y=2.41;
+            exhibit.add(glass);
+            for (const y of [1.09,3.79]){
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(1.41,.021,6,48),cyan);
+                ring.rotation.x=Math.PI/2;
+                ring.position.y=y;
+                exhibit.add(ring);
+            }
+            const label = mesh(new THREE.PlaneGeometry(1.8,.46),textTexture('AI LAB'),exhibit,0,.56,1.48,false);
+            label.rotation.x=-.17;
+            return (time)=>{
+                network.rotation.y=.34+.24*Math.sin(time*1.8);
+                nodes.forEach(([node,index])=>node.scale.setScalar(1+.46*Math.pow(Math.max(0,Math.cos(time*4-index*1.4)),5)));
+            };
+        }
+        const updateExhibit=neuralExhibit();
+        // Overhead rails and acoustic baffles frame the entrance.
+        box(scene,21.6,.12,16,M.navy,0,7.32,-3,false);
+        for(const x of [-10.5,-7.2,-3.6,0,3.6,7.2,10.5]){
+            box(scene,.22,.13,16,M.bronze,x,7.1,-3,false);
+            box(scene,.045,.02,16,led,x,7.02,-3,false);
+        }
+        for (const side of [-1,1]) {
+            const column=side*10.44;
+            box(scene,.34,6.98,.36,M.navy,column,3.49,2.32);
+            box(scene,.042,6.58,.06,led,column-side*.12,3.5,2.52,false);
+        }
         // Adult stylized character with a readable face, hair, collar, hands and shoes.
         function makeCharacter({ x, z, guide = false, seated = false }) {
             const root = new THREE.Group();
@@ -587,6 +684,21 @@
             sphere(body, 0.045, skin, 0, seated ? 2.13 : 2.05, 0.35, 0.65, 0.9, 0.7);
             const smile = mesh(new THREE.TorusGeometry(0.105, 0.018, 6, 16, Math.PI), M.hair, body, 0, seated ? 2.045 : 1.965, 0.33, false);
             smile.rotation.z = Math.PI;
+            if (guide) {
+                // Spectacles sit in front of the curved face. Pins sit on the jacket.
+                for (const side of [-1, 1]) {
+                    const rim = mesh(new THREE.TorusGeometry(0.105, 0.012, 6, 20),
+                        M.brass, body, side * 0.133, 2.159, 0.377, false);
+                    rim.scale.y = 0.88;
+                    box(body, 0.018, 0.018, 0.31, M.brass, side * 0.247, 2.177, 0.22, false);
+                    sphere(body, 0.012, M.white, side * 0.13 - 0.011, 2.169, 0.364);
+                    const lapel = box(body, 0.085, 0.34, 0.05, M.teal, side * 0.148, 1.49, 0.2, false);
+                    lapel.rotation.z = -side * 0.38;
+                }
+                box(body, 0.07, 0.015, 0.02, M.brass, 0, 2.176, 0.377, false);
+                sphere(body, 0.18, M.hair, 0.085, 2.446, 0.156, 1.45, 0.74, 1).rotation.z = 0.22;
+                box(body, 0.12, 0.045, 0.028, M.white, 0.237, 1.327, 0.201, false);
+            }
             // Arms with pivot points for a gentle wave/typing animation.
             const arms = [];
             [-1, 1].forEach((side) => {
@@ -598,6 +710,7 @@
                 cylinder(arm, 0.105, 0.12, 0.52, jacket, side * 0.03, -0.2, 0, 12).rotation.z = side * -0.14;
                 sphere(arm, 0.105, skin, side * 0.06, -0.48, 0.02, 0.95, 0.9, 0.9);
             });
+            const legs = [];
             // Legs and shoes: seated receptionist legs extend toward desk, guide stands upright.
             if (seated) {
                 box(body, 0.25, 0.28, 0.62, M.trousers, -0.2, 0.72, 0.32).rotation.x = Math.PI / 2;
@@ -633,26 +746,55 @@
                 }
             } else {
                 [-0.17, 0.17].forEach((lx) => {
-                    cylinder(body, 0.115, 0.14, 0.72, M.trousers, lx, 0.43, 0, 12);
-                    box(body, 0.26, 0.12, 0.42, M.black, lx, 0.08, 0.1);
+                    const hip = new THREE.Group();
+                    hip.position.set(lx, 0.79, 0);
+                    body.add(hip);
+                    legs.push(hip);
+                    cylinder(hip, 0.115, 0.14, 0.72, M.trousers, 0, -0.36, 0, 12);
+                    box(hip, 0.26, 0.12, 0.42, M.black, 0, -0.71, 0.1);
                 });
             }
-            root.userData = { body, arms, guide, seated, home: new THREE.Vector3(x, 0, z) };
+            root.userData = { body, arms, legs, guide, seated, home: new THREE.Vector3(x, 0, z) };
             return root;
         }
+        // Two desks frame the tour aisle without obstructing the doors.
+        function workPod(side) {
+            const pod = new THREE.Group();
+            pod.position.set(side*7.95,0,side<0 ? -1.1 : -2.3);
+            pod.rotation.y = -side*0.55;
+            scene.add(pod);
+            box(pod,3.35,0.1,1.35,M.oakLight,0,1.03,0);
+            for(const x of [-1.46,1.46]) box(pod,0.1,1.0,1.17,M.navy,x,0.5,0);
+            const staff = makeCharacter({x:0,z:0,seated:true});
+            pod.add(staff);
+            staff.position.set(0.42,0,1.12);
+            staff.rotation.y = Math.PI + side*0.23;
+            staff.scale.setScalar(0.94);
+            box(pod,0.44,0.06,0.32,M.black,-0.15,1.12,-0.14);
+            box(pod,0.09,0.55,0.09,M.black,-0.15,1.36,-0.19);
+            box(pod,1.6,0.94,0.09,M.black,-0.15,1.95,-0.18);
+            box(pod,1.52,0.87,0.02,M.navy,-0.15,1.95,-0.12);
+            for(let i=0;i<7;i++){
+                const h=0.16+0.055*i+0.11*Math.sin(i*4);
+                box(pod,0.105,h,0.02,i===6?M.brass:led,-0.74+i*0.19,1.63+h/2,-0.097,false);
+            }
+            box(pod,0.92,0.04,0.29,M.black,0,1.102,0.4);
+            cylinder(pod,0.11,0.09,0.24,M.ivory,1.1,1.2,0.25,12);
+            for(let i=0;i<3;i++) box(pod,0.4,0.072,0.57,[M.navy,M.teal,M.rust][i],-1.26,1.12+i*0.08,0.15);
+        }
+        workPod(-1);
+        workPod(1);
         // The guide is separate and walks in front of reception; the receptionist stays seated at the computer.
         const guide = makeCharacter({ x: -2.8, z: 2.7, guide: true });
+        guide.scale.setScalar(1.26);
         const receptionist = makeCharacter({ x: 3.05, z: -0.1, seated: true });
         receptionist.position.y = 0;
         receptionist.scale.setScalar(0.96);
         receptionist.rotation.y = 0.62;
 
-        const projectNote = host.dataset.language === 'bn'
-            ? '৮৬.৩৯% accuracy সত্ত্বেও মডেলটি ৪৭টির মধ্যে মাত্র ১৫টি attrition ধরেছে। Projects রুমে ফল দেখুন।'
-            : 'The attrition model scored 86.39% accuracy, but caught just 15 of 47 departures. In the lab, see why that matters.';
-        const operationsNote = host.dataset.language === 'bn'
-            ? 'কোন রেকর্ড রিপোর্টের জন্য প্রস্তুত, আর কোনটি আবার যাচাই দরকার? Operations রুটে আমার কাজ দেখুন।'
-            : 'Which records are ready to report, and which ones need a second look? See how I approach that in my operations work.';
+        const researchNote = 'My TumorXAI work involved model analysis and documentation.';
+        const projectNote = 'The attrition model scored 86.39% accuracy, but caught just 15 of 47 departures. In the lab, see why that matters.';
+        const operationsNote = 'Which records are ready to report, and which ones need a second look? See how I approach that in my operations work.';
         const roomUrl = (id) => document.querySelector(`a[data-room="${id}"]`)?.href;
         function openRoom(id) {
             const url = roomUrl(id);
@@ -693,6 +835,7 @@
             if (!room || state !== 'idle') return false;
             target = { id, ...room };
             state = 'walking';
+            schedule();
             // Clear, unobstructed aisle: cross the front lane first, then approach the selected doorway.
             route = [
                 { x: -2.8, z: 2.7 },
@@ -700,7 +843,7 @@
                 { x: room.x, z: 3.6 },
                 { x: room.x, z: -4.65 }
             ];
-            setStatus('Opening the guided route to ' + room.label + '.', id === 'projects' ? projectNote : operationsNote);
+            setStatus('Opening the guided route to ' + room.label + '.', id === 'projects' ? projectNote : id === 'publications' ? researchNote : operationsNote);
             const skip = $('#skipTour');
             if (skip) {
                 skip.href = roomUrl(id);
@@ -709,6 +852,19 @@
             return true;
         }
         window.sr3dReady = true;
+        window.addEventListener('pageshow', event => {
+            if (!event.persisted) return;
+            state = 'idle';
+            route = [];
+            target = null;
+            Object.values(doorGroups).forEach(d => { d.hinge.rotation.y = 0; });
+            guide.position.copy(guide.userData.home);
+            guide.rotation.y = 0;
+            $('#skipTour').hidden = true;
+            elapsed = 0;
+            resize();
+            refresh();
+        });
 
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
@@ -731,7 +887,7 @@
         });
         renderer.domElement.addEventListener('click', (event) => {
             const room = roomAtPointer(event);
-            if (room) openRoom(room.id);
+            if (room) { if (reducedMotion) openRoom(room.id); else go(room.id); }
         });
         const startTour = $('#startTour');
         if (startTour) startTour.addEventListener('click', (event) => {
@@ -739,15 +895,20 @@
             event.stopImmediatePropagation();
             const activeRoute = document.querySelector('[data-route][aria-pressed="true"]');
             const selectedRoute = activeRoute && activeRoute.dataset.route;
-            const id = selectedRoute === 'journey' ? 'about' : 'projects';
+            const id = selectedRoute === 'journey' ? 'about' : selectedRoute === 'papers' ? 'publications' : 'projects';
             if (reducedMotion) openRoom(id);
             else if (state === 'idle') go(id);
         }, true);
         document.querySelectorAll('[data-route]').forEach((button) => button.addEventListener('click', () => {
             document.querySelectorAll('[data-route]').forEach((b) => b.classList.toggle('active', b === button));
-            const firstRoom = button.dataset.route === 'research' ? 'projects' : 'about';
+            const firstRoom = button.dataset.route === 'papers' ? 'publications' : button.dataset.route === 'research' ? 'projects' : 'about';
             setStatus(button.dataset.route === 'research' ? 'Projects & Research route selected.' : 'Professional Journey route selected.', 'Welcome! I can show you ' + (button.dataset.route === 'research' ? 'projects and publications.' : 'my journey and experience.'));
-            if (!reducedMotion && state === 'idle') cameraLookX = roomMap[firstRoom].x * 0.12;
+            if (firstRoom === 'publications') setStatus('Research selected.', 'Explore TumorXAI and my research contributions.');
+            if (!reducedMotion && state === 'idle') {
+                cameraLookX = roomMap[firstRoom].x * 0.12;
+                elapsed = 0;
+                refresh();
+            }
         }));
 
         function finishTour() {
@@ -758,11 +919,41 @@
             openRoom(finished.id);
         }
 
+        let visible = true, pending = false, dirty = true;
+        function schedule() {
+            if (!pending && !document.hidden && visible) {
+                pending = true;
+                requestAnimationFrame(animate);
+            }
+        }
+        function refresh() { dirty = true; schedule(); }
+        document.addEventListener('visibilitychange', refresh);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                if (visible) refresh();
+            }).observe(host);
+        }
         function animate(now) {
-            requestAnimationFrame(animate);
+            pending = false;
+            if (document.hidden || !visible) return;
+            const idle = state === 'idle';
+            const rate = idle ? 15 : (compact ? 24 : 30);
+            if (!dirty && now - lastTime < 1000 / rate - 1) { schedule(); return; }
+            dirty = false;
             const dt = Math.min((now - lastTime) / 1000, 0.20);
             lastTime = now;
             elapsed += dt;
+            updateExhibit(reducedMotion ? 0 : elapsed);
+            const walking = state === 'walking' || state === 'entering';
+            const wave = idle && !reducedMotion && elapsed < 2.6 ? Math.sin(Math.PI * elapsed / 2.6) : 0;
+            guide.userData.legs.forEach((leg, i) => {
+                const swing = walking ? Math.sin(elapsed * 12 + i * Math.PI) : 0;
+                leg.rotation.x = swing * 0.48;
+                const arm = guide.userData.arms[i];
+                arm.rotation.x = -swing * 0.38;
+                arm.rotation.z = i ? wave * (2.07 + 0.24 * Math.sin(elapsed * 10)) : -0.11;
+            });
             if (!reducedMotion) {
                 guide.userData.body.position.y = Math.sin(elapsed * 2.5) * 0.018;
                 receptionist.userData.arms[0].rotation.z = Math.sin(elapsed * 2.1) * 0.035;
@@ -782,7 +973,7 @@
                         state = 'opening';
                         const door = doorGroups[target.door];
                         doorState = { door, started: now, phase: 'open' };
-                        setStatus('Opening the ' + target.label + ' door.', target.id === 'projects' ? projectNote : operationsNote);
+                        setStatus('Opening the ' + target.label + ' door.', target.id === 'projects' ? projectNote : target.id === 'publications' ? researchNote : operationsNote);
                     }
                 } else {
                     const step = Math.min(distance, dt * 7.5);
@@ -800,7 +991,7 @@
                 if (t >= 1) {
                     state = 'entering';
                     route = [{ x: target.x, z: target.z }];
-                    setStatus('Entering ' + target.label + '.', target.id === 'projects' ? projectNote : operationsNote);
+                    setStatus('Entering ' + target.label + '.', target.id === 'projects' ? projectNote : target.id === 'publications' ? researchNote : operationsNote);
                 }
             } else if (state === 'entering' && route.length) {
                 const next = route[0];
@@ -849,6 +1040,7 @@
                 }
             });
             renderer.render(scene, camera);
+            if (!idle || (!reducedMotion && elapsed < 2.65)) schedule();
         }
 
         const resize = () => {
@@ -856,7 +1048,7 @@
                 h = host.clientHeight;
             if (!w || !h) return;
             const isMobile = w < 650;
-            camera.fov = isMobile ? 51 : 47;
+            camera.fov = Math.max(43, Math.min(65, 2 * Math.atan(0.58 * h / w) * 180 / Math.PI));
             if (state === 'idle') {
                 cameraX = 0;
                 cameraZ = 15.8;
@@ -868,13 +1060,24 @@
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
             sizeSignage(w);
+            refresh();
         };
         if ('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
         else window.addEventListener('resize', resize);
-        requestAnimationFrame(animate);
+        schedule();
     }).catch((error) => {
         console.warn('3D reception unavailable; accessible portfolio fallback remains active.', error);
         if (fallback) fallback.style.display = 'block';
         host.classList.add('scene-fallback-active');
+        host.querySelectorAll('canvas,.room-sign-overlays').forEach(node => node.remove());
+        $('#tourStatus').textContent = 'Use the links below to explore the portfolio.';
     });
+    }
+    activate?.addEventListener('click', loadScene);
+    if (compact || reducedMotion) {
+        if (activate) activate.hidden = false;
+    } else {
+        if (window.requestIdleCallback) requestIdleCallback(loadScene, {timeout:1200});
+        else setTimeout(loadScene, 120);
+    }
 })();

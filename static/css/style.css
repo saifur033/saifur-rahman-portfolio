@@ -24,7 +24,7 @@ body {
     margin: 0;
     background: var(--ivory);
     color: var(--body);
-    font-family: Inter, 'Noto Sans Bengali', system-ui, sans-serif;
+    font-family: Inter, system-ui, sans-serif;
     line-height: 1.6
 }
 
@@ -1256,7 +1256,7 @@ h1,
 h2,
 h3,
 .brand {
-    font-family: 'Playfair Display', Georgia, 'Noto Sans Bengali', serif
+    font-family: 'Playfair Display', Georgia, serif
 }
 
 .topbar {
@@ -2049,7 +2049,7 @@ body:not(.dark) .quick-panel nav a {
     background: rgba(13, 20, 27, .94);
     box-shadow: 0 0 7px color-mix(in srgb, var(--sign-accent) 35%, transparent);
     color: #fffaf0;
-    font-family: Manrope, "Noto Sans Bengali", Arial, sans-serif;
+    font-family: Manrope, Arial, sans-serif;
     font-size: var(--sign-font-size);
     font-weight: 800;
     line-height: 1.08;
@@ -3343,8 +3343,137 @@ body:not(.dark) .filter.active {color: white; background: var(--teal)}
     border-bottom: 1px solid var(--line);
 }
 #projects .project-shot:focus-visible {outline: 3px solid var(--teal); outline-offset: -4px}
+
 #inquiry {display:grid; gap:16px;min-width:0;padding:clamp(14px,3vw,28px)}
 #inquiry label {display:grid;gap:6px}
 #inquiry input:not([hidden]), #inquiry textarea {width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:12px;color:inherit;background:transparent;border:1px solid #8293a8;border-radius:8px}
 #inquiry small {font-size:.9rem;line-height:1.6}
 #inquiry [hidden] {display:none}
+
+/* The office and its directory share a single editorial grid. */
+body:has(.floor-guide) {background:#f7f6f1;color:#1b2b32}
+body.dark:has(.floor-guide) {background:#10191d;color:#f3f2ea}
+body:has(.floor-guide) .topbar {background:transparent;position:relative;box-shadow:none}
+body:has(.floor-guide) .topbar .brand {letter-spacing:-.045em;font-size:25px}
+body:has(.floor-guide) .topbar nav a {font-size:14px;font-weight:500;color:inherit}
+.lobby-first,.floor-guide {--accent:#016557;--hairline:#15292133;--soft:#405354}
+.dark :is(.lobby-first,.floor-guide) {--accent:#95decb;--hairline:#eaf4ef35;--soft:#c2cecb}
+.hero.lobby-first,.floor-guide {
+    width:100%;max-width:1660px;margin:auto;box-sizing:border-box;
+    padding:clamp(28px,4vw,80px) clamp(18px,5vw,84px);
+}
+.hero.lobby-first {display:grid;gap:clamp(24px,4.4vw,76px);grid-template-columns:minmax(0,1fr);min-height:0}
+.lobby-first .hero-copy {grid-row:1;align-self:center;margin:0;padding:0;min-width:0;max-width:none}
+.office-label,.office-caption span,.office-directory small {
+    text-transform:uppercase;font:500 12px/1.5 Consolas,monospace;letter-spacing:.1em;color:var(--accent);
+}
+.office-label {margin:0;display:flex;align-items:center;gap:12px}
+.office-label::before {content:"";background:currentColor;width:22px;height:1px}
+.lobby-first #heroTitle {font:500 clamp(44px,6.5vw,110px)/.99 "Playfair Display",Georgia,serif;letter-spacing:-.055em;margin:20px 0;overflow-wrap:normal;color:inherit}
+.lobby-first .hero-copy h2 {font:600 clamp(17px,1.42vw,23px)/1.42 Manrope,sans-serif;letter-spacing:-.02em;margin:0;color:inherit}
+.intro-text {max-width:54ch;font-size:clamp(15px,1.18vw,18px);line-height:1.7;margin:16px 0 24px;color:var(--soft)}
+.intro-links {display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+.lobby-first .btn,.tour-controls .route-btn {
+    min-height:44px;box-shadow:none;background:transparent;border:0;border-radius:0;color:inherit;padding:8px 0;
+    font:600 14px/1.3 Manrope,sans-serif;white-space:normal;cursor:pointer;transform:none;
+}
+.lobby-first .btn.primary {padding:12px 20px;border-radius:6px;background:#145a51;color:white}
+.dark .lobby-first .btn.primary {color:#0d2622;background:#a5e4d0}
+.lobby-first .btn.primary:hover {filter:brightness(1.1)}
+.lobby-first #quickView {text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--soft)}
+.lobby-first .studio-wrap {min-width:0;padding:0;margin:0;align-self:center;border:0;background:none;box-shadow:none}
+.lobby-first .studio-wrap::after,.lobby-first .studio-wrap::before,.lobby-first .scene-fallback::after {display:none}
+.office-caption {display:flex;align-items:baseline;justify-content:space-between;margin:0 0 14px;gap:8px}
+.office-caption strong,.floor-guide h2 {font:500 26px/1.25 "Playfair Display",Georgia,serif;letter-spacing:-.025em;color:inherit}
+.office-caption span {font-size:11px;color:var(--soft)}
+.lobby-first #studio3d {width:100%;aspect-ratio:2.125;height:auto;min-height:0;overflow:hidden;border-radius:10px;position:relative;box-shadow:none;border:1px solid var(--hairline)}
+#studio3d .scene-fallback {position:absolute;inset:0;display:block;padding:0;width:100%;height:100%}
+.office-poster {width:100%;height:100%;display:block;object-fit:cover}
+#enable3d[hidden] {display:none}
+.lobby-first #enable3d:not([hidden]) {display:inline-flex;color:var(--accent);margin-top:6px}
+.studio-note {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.tour-controls,.tour-options>div {display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.tour-controls {margin-top:12px;justify-content:space-between}
+.tour-options {order:-1;min-width:0}
+.tour-options strong {display:none}
+.tour-controls .route-btn {font-weight:500;color:var(--soft);border-bottom:2px solid transparent}
+.tour-controls .route-btn[aria-pressed=true] {color:var(--accent);border-color:currentColor;background:none;box-shadow:none}
+#enable3d:not([hidden]) ~ .tour-controls {display:none}
+.floor-guide {padding-top:0}
+.floor-guide h2 {margin:0 0 18px}
+.office-directory {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(18px,2.6vw,40px)}
+.office-directory a {display:flex;align-items:center;gap:13px;min-height:60px;padding:10px 0;border-top:1px solid var(--hairline);color:inherit;font-size:15px;font-weight:500;text-decoration:none;line-height:1.4}
+.office-directory a span {margin-left:auto;color:var(--soft)}
+.office-directory a:hover,.tour-options button:hover {color:var(--accent)}
+.office-directory a:hover span {transform:translate(2px,-2px)}
+@media(min-width:1000px) {
+    .hero.lobby-first {grid-template-columns:minmax(0,.88fr) minmax(0,1.62fr);align-items:center}
+    .lobby-first .studio-wrap {grid-column:2;grid-row:1}
+}
+@media(max-width:999px) {
+    .office-directory {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .lobby-first #heroTitle {margin:12px 0}
+    .intro-text {margin:10px 0 15px}
+}
+@media(max-width:720px) {
+    body:has(.floor-guide) .topbar {height:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 18px;gap:0}
+    body:has(.floor-guide) .topbar nav {display:none}
+    .lobby-first #studio3d {aspect-ratio:1.78}
+    .lobby-first .room-sign-overlays {display:none}
+    .office-caption strong,.floor-guide h2 {font-size:22px}
+    .office-caption span {font-size:10px;letter-spacing:.04em}
+    .office-directory a {font-size:14px;gap:7px}
+    .office-directory a span {display:none}
+    .tour-controls {gap:6px}
+    .tour-options>div {gap:12px}
+}
+@media(max-width:360px) {
+    .office-directory {grid-template-columns:1fr}
+    .office-caption span {display:none}
+    .lobby-first #heroTitle {font-size:37px}
+}
+body:has(.floor-guide) .hero.lobby-first {background:none;border:0}
+body:has(.floor-guide) .hero.lobby-first::after {display:none}
+.floor-guide h2 {padding-top:16px}
+@media (max-width:720px) {
+    body:has(.floor-guide) header.topbar nav {display:grid!important;grid-template-columns:repeat(3,1fr)!important;width:100%;margin:0;padding:0;gap:0}
+    body:has(.floor-guide) header.topbar nav a:not(:nth-child(1),:nth-child(2),:last-child) {display:none!important}
+    body:has(.floor-guide) header.topbar nav a {min-height:44px;font-size:14px!important}
+}
+
+/* Research office and holdout experiment */
+.lobby-first .role-company {font-weight:500;color:var(--soft)}
+.lobby-first .office-label {letter-spacing:.055em}
+.lobby-first .tour-options>div {gap:16px}
+.lobby-first .tour-controls {gap:10px}
+.lobby-first .tour-controls button {font-size:14px}
+.lobby-first #studio3d {isolation:isolate}
+.lobby-first .lobby-skip {color:var(--accent)}
+#quickPanel {max-height:88dvh;overflow:auto;width:min(92vw,640px)}
+.brief-links {display:grid;margin:20px 0;gap:8px}
+.brief-links a {padding-block:8px;border-bottom:1px solid var(--line);color:var(--teal);font-weight:650}
+.study {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    max-width:1660px;padding:12px clamp(18px,5vw,84px) 72px;
+    margin:auto;gap:clamp(24px,6vw,110px);align-items:center;
+}
+.study .office-label,.study a {color:var(--teal)}
+.study h2 {font:500 clamp(32px,3.5vw,60px)/1.08 "Playfair Display",Georgia,serif;margin:18px 0;color:inherit;letter-spacing:-.03em}
+.study p:not(.office-label) {line-height:1.65;max-width:58ch}
+.study a {display:inline-block;margin-top:12px;text-decoration:underline;text-underline-offset:5px}
+.study-source {font-size:14px;opacity:.82;margin-top:12px}
+.experiment {border-block:1px solid #819b9855;padding-block:22px}
+.experiment fieldset {margin:0;padding:0;display:flex;gap:6px 18px;flex-wrap:wrap;border:0;min-width:0}
+.experiment legend {font-weight:700;margin-bottom:8px}
+.experiment label {display:flex;gap:6px;align-items:center;min-height:40px;cursor:pointer;font-size:14px}
+.experiment input {width:16px;height:16px;accent-color:var(--teal)}
+.matrix {display:grid;grid-template-columns:repeat(16,1fr);gap:6px;margin:18px 0}
+.matrix i {aspect-ratio:1.2;border-radius:3px;border:1px solid #af7138;background:#bd7b342e}
+.matrix i.caught {background:var(--teal);border-color:var(--teal)}
+.counts {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:13px}
+.counts b {display:block;font:500 clamp(20px,2vw,32px)/1.5 Manrope,sans-serif}
+#detected {color:var(--teal)}
+#missed {color:#aa5913}
+.dark #missed {color:#f1bb8b}
+@media(max-width:850px){.study{grid-template-columns:1fr}.matrix{gap:4px}}
+@media(max-width:480px){.counts{grid-template-columns:repeat(2,1fr)}.office-caption span{display:none}.lobby-first .tour-options>div{gap:10px}.lobby-first .tour-controls button{font-size:13px}}
