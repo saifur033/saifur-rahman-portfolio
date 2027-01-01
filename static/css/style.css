@@ -3568,3 +3568,21 @@ body:has(#certificates) .room-arrival .eyebrow {display:none}
 #orgList h4 {font-size:1.04rem;line-height:1.3;margin:0;letter-spacing:-.02em}
 .role-period {font-size:.89rem;line-height:1.45;margin-top:7px}
 .role-period small {display:block;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.82rem}
+
+#leadership{scroll-margin-top:160px}
+.fest-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,29%);margin:22px 0 30px;color:#f6f4ec;border-radius:12px;overflow:hidden;background:#102831;border:1px solid #36515a}
+.fest-copy{padding:clamp(18px,3vw,42px)}
+.fest-feature .fest-date{font:600 11px/1.6 monospace;letter-spacing:.09em;color:#9de5d7}
+.fest-feature h4{font:500 clamp(29px,3.1vw,46px)/1.08 Georgia;letter-spacing:-.035em;margin:14px 0}
+.fest-feature .fest-copy p{font-size:16px;line-height:1.65;color:#d6e3e5;max-width:64ch}
+.fest-feature dl,.fest-feature nav{display:flex;flex-wrap:wrap;gap:12px 5%}
+.fest-feature dl{padding:18px 0;border-block:1px solid #ffffff2e;margin:22px 0}
+.fest-feature dl div{display:flex;flex-direction:column-reverse}
+.fest-feature dt{font-size:13px;color:#c9dadb}
+.fest-feature dd{font:500 clamp(25px,3vw,36px) Georgia;margin:0}
+.fest-feature nav a{color:#a2eadc;font-size:14px}
+.fest-feature figure{margin:0;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(145deg,#264b55,#112d37);background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px),radial-gradient(ellipse at center,#43817f,#14313d);background-size:26px 26px,26px 26px,cover}
+.fest-feature figure img{width:100%;height:auto;display:block}
+.fest-feature figcaption{padding:15px 20px;background:#081c23;color:white;font-size:17px}
+.fest-feature figcaption span{display:block;color:#a2eadc;font-size:14px}
+@media(max-width:750px){.fest-feature{grid-template-columns:1fr}.fest-feature figure{order:-1;flex-direction:row;align-items:end;justify-content:start}.fest-feature figure img{width:39%}.fest-feature figcaption{background:none;padding:12px}}
