@@ -3477,3 +3477,58 @@ body:has(.floor-guide) .hero.lobby-first::after {display:none}
 .dark #missed {color:#f1bb8b}
 @media(max-width:850px){.study{grid-template-columns:1fr}.matrix{gap:4px}}
 @media(max-width:480px){.counts{grid-template-columns:repeat(2,1fr)}.office-caption span{display:none}.lobby-first .tour-options>div{gap:10px}.lobby-first .tour-controls button{font-size:13px}}
+
+/* Certificate collection — gallery rail, brass picture lights and linen mats. */
+body:has(#certificates) .room-arrival h1 {font:500 clamp(36px,5vw,74px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:12px 0}
+body:has(#certificates) .room-arrival {margin-block:22px}
+body:has(#certificates) .room-arrival .eyebrow {display:none}
+#certificates.section-certificates {
+    display:grid;grid-template-columns:1fr auto;gap:0;align-items:center;
+    padding:0;border:1px solid #8a774f80;border-radius:6px;overflow:hidden;
+    background:#152e2b;color:#fff4d9;
+}
+#certificates .museum-guide {padding:22px clamp(20px,3vw,50px)}
+#certificates .museum-guide h2 {margin:0;font:400 28px/1.2 Georgia,serif;color:#fff1d4}
+#certificates .museum-guide p {margin:5px 0 0;color:#cedbd2;font-size:14px}
+#certificates .credential-search {margin:0;padding:18px clamp(20px,3vw,50px);color:#edddbd;display:grid;gap:6px;font-size:13px}
+#certificates .credential-search input {width:min(340px,34vw);padding:11px 14px;border:1px solid #9b9b78;background:#0f2523;color:#fff7e6;border-radius:4px;font:inherit}
+#certificates .credential-search input::placeholder {color:#bccac2}
+#certificates .studio-link {grid-column:1/-1;padding-inline:24px}
+.museum-wall {
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    border-top:5px double #ac905c;border-bottom:12px ridge #604732;
+    background:repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 4px),#1c3733;
+}
+.exhibit {position:relative;isolation:isolate;min-width:0;padding:78px clamp(22px,2.7vw,60px) 36px;
+    scroll-margin-top:105px;border-right:1px solid #f2da9a1e;border-bottom:1px solid #bb9e6a66;
+    background:radial-gradient(ellipse 66% 65% at 50% 18%,#ffe7a336,transparent 93%),linear-gradient(90deg,#06191745,transparent 12% 88%,#06191745)}
+.exhibit[hidden],.credential-no-results[hidden] {display:none!important}
+.exhibit::before {content:"";position:absolute;top:27px;left:27%;width:46%;height:9px;border-radius:3px;
+    background:linear-gradient(#73502a,#f7daa0 20%,#aa7d3f 44%,#654527 73%,#fff7cc 84%);box-shadow:0 -6px 8px #07161488,0 5px 13px #ffcf7370}
+.exhibit::after {content:"";position:absolute;inset:36px 0 0;z-index:-1;pointer-events:none;
+    background:linear-gradient(#fff1b651,transparent 76%);clip-path:polygon(28% 0,72% 0,100% 72%,0 72%)}
+.frame {position:relative;padding:clamp(8px,.83vw,16px);background:linear-gradient(125deg,#543425,#251910 44%,#60432f 85%,#302018);
+    border:3px ridge #a4804d;box-shadow:0 1px 0 #eecd86,0 4px 0 #251812,0 13px 15px #021212a8,0 22px 35px #08101055,inset 0 0 0 2px #24160e}
+.mat {aspect-ratio:1.36;display:grid;place-items:center;background:#f2ead8;padding:6%;box-shadow:inset 0 2px 7px #352914ad,0 0 0 2px #d2ab63}
+.mat .artwork {display:block;width:100%;height:100%;min-height:0;min-width:0;padding:0;border:0;background:none;cursor:zoom-in;outline:1px solid #92784288;border-radius:0}
+.mat .artwork img {display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.mat .artwork:focus-visible {outline:4px solid #007764}
+.exhibit:focus-within .frame,.exhibit:hover .frame {border-color:#f5cb7d}
+#certificates .museum-label {width:94%;margin:26px auto 0;overflow-wrap:anywhere;text-align:left;color:#faf3df}
+.museum-label .catalog-id {color:#ebcc8d;letter-spacing:.09em;font:500 11px/1.55 Consolas,monospace;text-transform:uppercase}
+#certificates .museum-label h3 {color:#fff4dc;font:500 clamp(20px,1.65vw,28px)/1.2 Georgia,serif;letter-spacing:-.015em;margin:7px 0}
+#certificates .museum-label :is(p,small,summary,a,strong) {color:#d2dfd6;font-size:14px;line-height:1.5;margin:4px 0}
+#certificates .museum-label small {display:block}
+#certificates .museum-label :is(summary,a) {color:#f4dba5;cursor:pointer;padding:6px 0}
+#certificates .museum-label .item-links {margin:0}
+#certificates .museum-label .item-links:empty {display:none}
+.museum-wall .empty {grid-column:1/-1;padding:36px;color:#fff4dc}
+@media(max-width:1080px){.museum-wall {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){
+    #certificates.section-certificates,.museum-wall {grid-template-columns:minmax(0,1fr)}
+    #certificates .museum-guide {padding-bottom:0}
+    #certificates .credential-search input {width:100%}
+    .exhibit {padding:64px 22px 26px}
+    .exhibit::before {top:21px}
+    .exhibit::after {top:30px}
+}
